@@ -31,6 +31,7 @@ class AutomationController extends Controller
                 && ! str_contains((string) config('services.whatsapp.token'), 'your_meta_app'),
             'mailReady' => ! in_array(config('mail.default'), ['log', 'array', null], true),
             'preview' => [
+                'daily_digest' => $org ? $automation->dailyDigest($org)['text'] : null,
                 'morning_brief' => $automation->morningBriefFor($user)['text'],
                 'payment_reminder' => $samplePayment
                     ? $automation->paymentReminderText($samplePayment['invoice'], $samplePayment['balance'], $samplePayment['days'])
@@ -54,6 +55,8 @@ class AutomationController extends Controller
         $this->authorize('updateFirm', Setting::class);
 
         $data = $request->validate([
+            'auto_daily_digest' => ['nullable', 'boolean'],
+            'auto_daily_digest_hour' => ['nullable', 'integer', 'between:5,12'],
             'auto_morning_brief' => ['nullable', 'boolean'],
             'auto_morning_brief_hour' => ['required', 'integer', 'between:5,12'],
             'auto_payment_reminders' => ['nullable', 'boolean'],
@@ -70,8 +73,14 @@ class AutomationController extends Controller
             'auto_payment_reminder_days.regex' => 'Enter days as numbers separated by commas, e.g. 7,15,30.',
         ]);
 
-        foreach (['auto_morning_brief', 'auto_payment_reminders', 'auto_document_requests', 'auto_weekly_summary'] as $flag) {
+        foreach (['auto_daily_digest', 'auto_morning_brief', 'auto_payment_reminders', 'auto_document_requests', 'auto_weekly_summary'] as $flag) {
             $data[$flag] = $request->boolean($flag) ? '1' : '0';
+        }
+        if (! isset($data['auto_daily_digest_hour'])) {
+            unset($data['auto_daily_digest_hour']);
+        }
+        if (! $request->has('auto_daily_digest_hour')) {
+            unset($data['auto_daily_digest']); // older forms without the daily summary block leave it as it was
         }
         $data['auto_payment_reminder_days'] = preg_replace('/\s+/', '', $data['auto_payment_reminder_days']);
 
@@ -95,6 +104,18 @@ class AutomationController extends Controller
         AutomationSettings::save($data);
 
         return redirect()->route('settings.automations')->with('success', 'Automation settings saved.');
+    }
+
+    /** Send today's daily summary right now to "your number" and email (to check it arrives). */
+    public function testDigest(Request $request, AutomationService $automation)
+    {
+        $this->authorize('updateFirm', Setting::class);
+        $org = Organization::findOrFail($request->user()->organization_id);
+        $stats = $automation->sendDailyDigest($org, false, true);
+
+        return back()->with($stats['sent'] > 0 ? 'success' : 'error', $stats['sent'] > 0
+            ? 'Today’s summary sent ('.$stats['sent'].' message'.($stats['sent'] === 1 ? '' : 's').').'
+            : 'The summary could not be sent. Check the log below for the reason.');
     }
 
     /** Send the morning brief to the signed-in user right now (to check it arrives). */

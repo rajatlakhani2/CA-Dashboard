@@ -34,6 +34,7 @@ class DashboardController extends Controller
     ) {
         \App\Models\Task::refreshAutoPrioritiesOncePerDay();
         app(\App\Services\Meetings\MeetingReminderService::class)->sendDueThrottled();
+        \App\Services\AutomationService::sendDailyDigestIfDue(auth()->user()?->organization_id);
         $user = $request->user();
 
         $layout = DashboardLayout::forUser($user);

@@ -25,6 +25,8 @@ class AutomationSettings
         'auto_weekly_summary_hour' => '8',
         'whatsapp_only_to' => '',
         'meeting_whatsapp_to' => '',
+        'auto_daily_digest' => '1',
+        'auto_daily_digest_hour' => '9',
     ];
 
     public static function all(): array

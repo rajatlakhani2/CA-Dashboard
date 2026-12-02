@@ -98,6 +98,7 @@ class AutomationsTest extends TestCase
 
     public function test_nothing_is_sent_while_automations_are_off(): void
     {
+        AutomationSettings::save(['auto_daily_digest' => '0']); // the partner's own daily summary is on by default
         $this->artisan('automation:run', ['--force' => true])->assertSuccessful();
 
         $this->assertSame([], $this->sent);
