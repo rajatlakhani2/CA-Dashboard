@@ -17,6 +17,7 @@ class TaskController extends Controller
         $this->authorize('viewAny', Task::class);
         Task::refreshAutoPrioritiesOncePerDay();
         app(\App\Services\Meetings\MeetingReminderService::class)->sendDueThrottled();
+        \App\Services\AutomationService::sendDailyDigestIfDue(auth()->user()?->organization_id);
 
         $user = $request->user();
         $query = Task::with(['client'])->whereNotIn('status', Task::TERMINAL_STATUSES);

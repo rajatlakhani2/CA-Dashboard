@@ -18,7 +18,7 @@ use Illuminate\Console\Command;
 class RunAutomations extends Command
 {
     protected $signature = 'automation:run
-        {type? : morning_brief, payment_reminders, document_requests or weekly_summary (default: all that are due now)}
+        {type? : daily_digest, morning_brief, payment_reminders, document_requests or weekly_summary (default: all that are due now)}
         {--org= : Only this organisation id}
         {--force : Ignore the configured hour/day}
         {--dry-run : Work out what would be sent without sending}';
@@ -42,6 +42,11 @@ class RunAutomations extends Command
             OrganizationContext::set($org->id);
             try {
                 $jobs = [
+                    'daily_digest' => [
+                        AutomationSettings::enabled('auto_daily_digest')
+                            && ($force || $now->hour === AutomationSettings::int('auto_daily_digest_hour')),
+                        fn () => $automation->sendDailyDigest($org, $dry),
+                    ],
                     'morning_brief' => [
                         AutomationSettings::enabled('auto_morning_brief')
                             && ($force || $now->hour === AutomationSettings::int('auto_morning_brief_hour')),

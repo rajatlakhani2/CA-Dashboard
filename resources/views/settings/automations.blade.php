@@ -4,6 +4,7 @@
 
 @php
     $types = [
+        'daily_digest' => 'Daily summary',
         'morning_brief' => 'Morning brief',
         'payment_reminder' => 'Payment reminder',
         'document_request' => 'Document request',
@@ -18,7 +19,7 @@
         <div>
             <a href="{{ route('settings.index') }}" class="text-sm text-indigo-700 underline">← Settings</a>
             <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900">Automations</h1>
-            <p class="mt-1 text-sm text-slate-600">Messages the app sends for you. Everything starts switched off. Times are India time. Each message is sent once only.</p>
+            <p class="mt-1 text-sm text-slate-600">Messages the app sends for you. Client messages start switched off. Times are India time. Each message is sent once only.</p>
         </div>
     </div>
 
@@ -56,16 +57,36 @@
             @error('whatsapp_only_to')<p class="mt-2 text-sm text-red-700">{{ $message }}</p>@enderror
         </section>
 
-        {{-- Meeting reminders on WhatsApp --}}
-        <section class="rounded-2xl border border-slate-200 bg-white p-5">
-            <h2 class="text-lg font-bold text-slate-900">Meeting reminders on WhatsApp</h2>
-            <p class="mt-1 text-sm text-slate-600">Every client meeting reminder goes on WhatsApp to <strong>this one number only</strong> (with the attendee’s name if it isn’t you). Staff still get their own phone notification and email; nobody else gets WhatsApp.</p>
-            <label class="mt-3 flex flex-wrap items-center gap-2 text-sm text-slate-700">Send to
-                <input type="text" name="meeting_whatsapp_to" value="{{ old('meeting_whatsapp_to', $meetingWhatsappTo ?? auth()->user()->mobile) }}"
-                    placeholder="918655235466" class="min-h-10 w-60 max-w-full rounded-lg border border-slate-300 bg-white px-3">
-                <span class="text-slate-500">with country code</span>
-            </label>
+        {{-- Your number + daily summary --}}
+        <section class="rounded-2xl border-2 border-indigo-300 bg-indigo-50/60 p-5" x-data="{ on: {{ $settings['auto_daily_digest'] === '1' ? 'true' : 'false' }} }">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+                <div class="min-w-0 flex-1">
+                    <h2 class="text-lg font-bold text-slate-900">Daily summary to you</h2>
+                    <p class="mt-1 text-sm text-slate-600">Every morning on WhatsApp (and email): meetings today, overdue and due-today tasks, high-priority tasks, filings due in 3 days, your personal renewals for the next 7 days, DSCs expiring, who is on leave and the billing queue.</p>
+                </div>
+                <label class="flex items-center gap-2 text-sm font-semibold text-slate-800">
+                    <input type="checkbox" name="auto_daily_digest" value="1" x-model="on" class="h-5 w-5 rounded border-slate-300 text-indigo-600"> On
+                </label>
+            </div>
+            <div class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-slate-700">
+                <label class="flex items-center gap-2">Every day at
+                    <select name="auto_daily_digest_hour" class="min-h-10 rounded-lg border border-slate-300 bg-white px-2">
+                        @for($h = 5; $h <= 12; $h++)<option value="{{ $h }}" @selected((int) $settings['auto_daily_digest_hour'] === $h)>{{ $hour($h) }}</option>@endfor
+                    </select>
+                </label>
+                <label class="flex flex-wrap items-center gap-2">Your WhatsApp number
+                    <input type="text" name="meeting_whatsapp_to" value="{{ old('meeting_whatsapp_to', $meetingWhatsappTo ?? auth()->user()->mobile) }}"
+                        placeholder="918655235466" class="min-h-10 w-52 max-w-full rounded-lg border border-slate-300 bg-white px-3">
+                </label>
+            </div>
+            <p class="mt-2 text-xs text-slate-500">This number also gets every client-meeting reminder on WhatsApp. Staff never get these on WhatsApp.</p>
             @error('meeting_whatsapp_to')<p class="mt-2 text-sm text-red-700">{{ $message }}</p>@enderror
+            @if($preview['daily_digest'])
+            <details class="mt-3">
+                <summary class="cursor-pointer text-sm font-medium text-indigo-700">Preview today’s summary</summary>
+                <pre class="mt-2 whitespace-pre-wrap rounded-xl bg-white p-4 font-sans text-sm text-slate-800">{{ $preview['daily_digest'] }}</pre>
+            </details>
+            @endif
         </section>
 
         {{-- Morning brief --}}
@@ -184,12 +205,18 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
                 <h2 class="text-lg font-bold text-slate-900">Send yourself a test</h2>
-                <p class="mt-1 text-sm text-slate-600">Sends today’s morning brief to your own WhatsApp ({{ auth()->user()->mobile ?: 'no mobile saved' }}).</p>
+                <p class="mt-1 text-sm text-slate-600">Send today’s summary to your number and email now, or the staff morning brief to your own WhatsApp ({{ auth()->user()->mobile ?: 'no mobile saved' }}).</p>
             </div>
-            <form method="POST" action="{{ route('settings.automations.test-brief') }}">
-                @csrf
-                <button type="submit" class="min-h-11 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 hover:border-slate-400">Send test brief</button>
-            </form>
+            <div class="flex flex-wrap gap-2">
+                <form method="POST" action="{{ route('settings.automations.test-digest') }}">
+                    @csrf
+                    <button type="submit" class="min-h-11 rounded-xl bg-indigo-600 px-4 text-sm font-semibold text-white hover:bg-indigo-700">Send today’s summary now</button>
+                </form>
+                <form method="POST" action="{{ route('settings.automations.test-brief') }}">
+                    @csrf
+                    <button type="submit" class="min-h-11 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 hover:border-slate-400">Send test brief</button>
+                </form>
+            </div>
         </div>
     </section>
 

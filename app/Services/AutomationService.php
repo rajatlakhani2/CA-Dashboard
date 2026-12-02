@@ -5,10 +5,12 @@ namespace App\Services;
 use App\Models\AutomationLog;
 use App\Models\Client;
 use App\Models\ClientService;
+use App\Models\Dsc;
 use App\Models\Invoice;
 use App\Models\Organization;
 use App\Models\Payment;
 use App\Models\ServiceDue;
+use App\Models\Task;
 use App\Models\User;
 use App\Support\AutomationSettings;
 use Carbon\Carbon;
@@ -334,6 +336,152 @@ class AutomationService
             } else {
                 $stats['skipped']++;
             }
+        }
+
+        return $stats;
+    }
+
+    // ------------------------------------------------------------------
+    // Daily summary to the partner (WhatsApp to "your number" + email)
+    // ------------------------------------------------------------------
+
+    /** The person who receives the daily summary: owner of "your number", else the first partner. */
+    public function digestRecipient(Organization $org): ?User
+    {
+        $number = \App\Services\Meetings\MeetingReminderService::whatsappNumberFor($org->id);
+        $users = User::query()->inOrganization($org->id)->get();
+        if ($number) {
+            $match = $users->first(fn ($u) => WhatsAppService::normalise($u->mobile) === $number);
+            if ($match) {
+                return $match;
+            }
+        }
+
+        return $users->where('role', 'partner')->sortBy('id')->first();
+    }
+
+    /** @return array{text: string, count: int} */
+    public function dailyDigest(Organization $org, ?User $me = null): array
+    {
+        $me ??= $this->digestRecipient($org);
+        $today = $this->today();
+        $d = $today->toDateString();
+        $first = $me ? Str::before(trim((string) preg_replace('/^(CA|CS|CMA|Mr\.?|Ms\.?|Mrs\.?|Dr\.?)\s+/i', '', $me->name)), ' ') : '';
+        $lines = ['Good morning'.($first !== '' ? ', '.$first : '').'. Today at '.AutomationSettings::firmName().' – '.$today->format('D, j M').':'];
+        $count = 0;
+        $section = function (string $title, Collection $rows, int $total = null) use (&$lines, &$count) {
+            if ($rows->isEmpty()) {
+                return;
+            }
+            $total ??= $rows->count();
+            $count += $total;
+            $lines[] = '';
+            $lines[] = "*{$title} ({$total})*";
+            foreach ($rows->take(8) as $r) {
+                $lines[] = '• '.$r;
+            }
+            if ($total > 8) {
+                $lines[] = '…and '.($total - 8).' more';
+            }
+        };
+
+        // Meetings today
+        $meetings = \App\Models\Meeting::query()->with(['client:id,name', 'user:id,name'])
+            ->where('status', \App\Models\Meeting::STATUS_SCHEDULED)->whereDate('starts_at', $d)->orderBy('starts_at')->get();
+        $section('Meetings today', $meetings->map(fn ($m) => $m->starts_at->format('g:i A').' – '.$m->title
+            .($me && $m->user_id !== $me->id && $m->user ? ' ('.$m->user->name.')' : '')));
+
+        // Tasks: overdue, due today, high priority
+        $open = Task::query()->with(['client:id,name', 'assignee:id,name'])->whereNotIn('status', Task::TERMINAL_STATUSES);
+        $fmtTask = fn ($t) => $t->title.($t->client ? ' – '.$t->client->name : '').($t->assignee ? ' ['.$t->assignee->name.']' : '');
+        $overdue = (clone $open)->whereDate('due_date', '<', $d)->orderBy('due_date')->get();
+        $section('Overdue tasks', $overdue->map(fn ($t) => $fmtTask($t).' · due '.$t->due_date->format('j M')));
+        $dueToday = (clone $open)->whereDate('due_date', $d)->get();
+        $section('Tasks due today', $dueToday->map($fmtTask));
+        $high = (clone $open)->where('priority', Task::PRIORITY_HIGH)
+            ->where(fn ($q) => $q->whereNull('due_date')->orWhereDate('due_date', '>', $d))->orderByRaw('due_date is null')->orderBy('due_date')->get();
+        $section('Other high-priority tasks', $high->map(fn ($t) => $fmtTask($t).($t->due_date ? ' · due '.$t->due_date->format('j M') : '')));
+
+        // Compliance filings
+        $filings = ServiceDue::query()->with(['clientService.client:id,name', 'clientService.service:id,name'])
+            ->whereIn('status', [ServiceDue::STATUS_PENDING, ServiceDue::STATUS_OVERDUE, ServiceDue::STATUS_EXTENDED])
+            ->whereDate('due_date', '<=', $today->copy()->addDays(3)->toDateString())->orderBy('due_date')->get();
+        $section('Filings overdue or due in 3 days', $filings->map(fn ($f) => ($f->clientService?->service?->name ?? 'Filing')
+            .' – '.($f->clientService?->client?->name ?? '—').' · '.($f->due_date->lt($today) ? 'overdue since ' : 'due ').$f->due_date->format('j M')));
+
+        // Personal renewals (yours, plus ones not tied to anyone)
+        $renewals = \App\Models\PersonalRenewal::query()->where('status', \App\Models\PersonalRenewal::STATUS_PENDING)
+            ->when($me, fn ($q) => $q->where(fn ($w) => $w->where('user_id', $me->id)->orWhereNull('user_id')))
+            ->whereDate('due_date', '<=', $today->copy()->addDays(7)->toDateString())->orderBy('due_date')->get();
+        $section('Personal renewals (next 7 days)', $renewals->map(fn ($r) => $r->title.' · '.($r->due_date->lt($today) ? 'overdue since ' : 'due ').$r->due_date->format('j M')
+            .($r->amount ? ' · ₹'.number_format((float) $r->amount) : '')));
+
+        // DSC expiring
+        $dscs = Dsc::query()->where('status', Dsc::STATUS_ACTIVE)
+            ->whereDate('expiry_date', '<=', $today->copy()->addDays(15)->toDateString())->orderBy('expiry_date')->get();
+        $section('DSC expiring in 15 days', $dscs->map(fn ($x) => $x->holder_name.' · '.$x->expiry_date->format('j M')));
+
+        // Team on leave today
+        $leaves = \App\Models\Leave::query()->with('user:id,name')->whereDate('leave_date', $d)->where('status', '!=', 'rejected')->get();
+        if ($leaves->isNotEmpty()) {
+            $lines[] = '';
+            $lines[] = '*On leave today:* '.$leaves->map(fn ($l) => ($l->user->name ?? '—').($l->status === 'pending' ? ' (not approved yet)' : ''))->implode(', ');
+        }
+
+        // Billing queue
+        $toBill = Task::query()->whereIn('status', Task::TERMINAL_STATUSES)->where('is_billed', false)->count();
+        if ($toBill > 0) {
+            $lines[] = '';
+            $lines[] = "*Billing queue:* {$toBill} finished task".($toBill === 1 ? '' : 's').' waiting to be billed or marked FOC.';
+        }
+
+        if ($count === 0) {
+            $lines[] = '';
+            $lines[] = 'Nothing overdue or due today. Have a good day!';
+        }
+        $lines[] = '';
+        $lines[] = 'Open your dashboard: '.route('dashboard');
+
+        return ['text' => implode("\n", $lines), 'count' => $count];
+    }
+
+    /**
+     * Fallback when the server's cron isn't running: once the chosen hour has passed,
+     * the first page load of the day sends the summary (checked at most every 10 minutes).
+     */
+    public static function sendDailyDigestIfDue(?int $orgId): void
+    {
+        try {
+            if (! $orgId || ! \Illuminate\Support\Facades\Cache::add('digest-check:'.$orgId, 1, 600)) {
+                return;
+            }
+            $org = Organization::find($orgId);
+            if (! $org || \App\Support\DemoWorkspace::isDemoOrganization($org) || ! AutomationSettings::enabled('auto_daily_digest')) {
+                return;
+            }
+            $now = Carbon::now(AutomationSettings::TIMEZONE);
+            if ($now->hour >= AutomationSettings::int('auto_daily_digest_hour') && $now->hour < 21) {
+                app(self::class)->sendDailyDigest($org);
+            }
+        } catch (\Throwable $e) {
+            report($e);
+        }
+    }
+
+    public function sendDailyDigest(Organization $org, bool $dryRun = false, bool $test = false): array
+    {
+        $stats = ['sent' => 0, 'failed' => 0, 'skipped' => 0];
+        $me = $this->digestRecipient($org);
+        $number = \App\Services\Meetings\MeetingReminderService::whatsappNumberFor($org->id);
+        $digest = $this->dailyDigest($org, $me);
+        $key = 'digest:'.$this->today()->toDateString().($test ? ':test:'.now()->timestamp : '');
+
+        if ($number) {
+            $stats[$this->deliver($org, 'daily_digest', $key, 'whatsapp', $number, $me?->name, $digest['text'], $dryRun)]++;
+        }
+        if ($me && $me->email) {
+            $stats[$this->deliver($org, 'daily_digest', $key, 'email', $me->email, $me->name, $digest['text'], $dryRun,
+                'Today – '.$this->today()->format('D, j M').' – '.AutomationSettings::firmName())]++;
         }
 
         return $stats;
