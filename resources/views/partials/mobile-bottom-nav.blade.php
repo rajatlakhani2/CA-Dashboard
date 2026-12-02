@@ -48,5 +48,7 @@
         </button>
     </div>
 </nav>
+@if(auth()->user()?->isArticle())
 @include('partials.mobile-fab')
+@endif
 @endif

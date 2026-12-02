@@ -3,8 +3,8 @@
 @section('header')
 <div class="flex flex-wrap justify-between items-center w-full gap-2">
     <div>
-        <h1 class="text-2xl font-bold text-gray-900">Unbilled Queue</h1>
-        <p class="text-sm text-gray-500">Select items to generate an invoice.</p>
+        <h1 class="text-2xl font-bold text-gray-900">Billing Queue</h1>
+        <p class="text-sm text-gray-500">Finished work waiting to be billed.</p>
     </div>
     <div class="flex gap-2">
         <form action="{{ route('billing.apply-rules') }}" method="POST">@csrf
@@ -16,11 +16,47 @@
 @endsection
 
 @section('content')
-<div class="mb-4 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm text-indigo-900">
-    <strong>Completed tasks</strong> (including unassigned) are billed from
-    <a href="{{ route('invoices.index', ['tab' => 'unbilled']) }}" class="font-semibold underline">Invoices → Unbilled Work</a>,
-    not this Billing Queue.
-</div>
+{{-- Finished tasks: invoice, mark billed (outside), or free of cost --}}
+<section class="bq-tasks mb-8 overflow-hidden rounded-2xl border border-slate-200 bg-white" id="finished-tasks">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-3 sm:px-5">
+        <div>
+            <h2 class="text-lg font-bold text-slate-900">Finished tasks <span class="ml-1 rounded-full bg-slate-100 px-2 py-0.5 text-sm font-semibold text-slate-700">{{ $tasks->count() }}</span></h2>
+            <p class="text-sm text-slate-600">Every task marked Done lands here until it is invoiced, marked billed, or marked free of cost.</p>
+        </div>
+    </div>
+    @forelse($tasks as $task)
+    <div class="bq-row flex flex-wrap items-center gap-3 border-b border-slate-100 px-4 py-3 last:border-b-0 sm:px-5" x-data="{ billOpen: false }">
+        <div class="min-w-0 flex-1">
+            <a href="{{ route('tasks.edit', $task) }}" class="font-semibold text-slate-900 hover:underline">{{ $task->title }}</a>
+            <p class="text-sm text-slate-600">
+                {{ $task->client?->name ?? 'Internal task' }}
+                @if($task->assignee) · {{ $task->assignee->name }}@endif
+                · done {{ $task->updated_at?->diffForHumans() }}
+            </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            @if($task->client_id)
+            <a href="{{ route('invoices.create', ['task_id' => $task->id, 'client_id' => $task->client_id]) }}" class="bq-btn bq-btn--primary">Create invoice</a>
+            @endif
+            <button type="button" class="bq-btn" @click="billOpen = !billOpen" :aria-expanded="billOpen">Mark billed</button>
+            <form method="POST" action="{{ route('tasks.mark-foc', $task) }}" onsubmit="return confirm('Mark as free of cost? It leaves the Billing Queue.')">
+                @csrf @method('PATCH')
+                <button type="submit" class="bq-btn">Free of cost</button>
+            </form>
+        </div>
+        <form x-show="billOpen" x-cloak method="POST" action="{{ route('tasks.mark-billed', $task) }}" class="flex w-full flex-wrap items-center gap-2 rounded-xl bg-slate-50 p-3">
+            @csrf @method('PATCH')
+            <label for="bill-{{ $task->id }}" class="text-sm font-semibold text-slate-700">Billed outside CA Dashboard. Bill / invoice no. (optional)</label>
+            <input id="bill-{{ $task->id }}" name="billing_reference" maxlength="100" class="min-h-10 flex-1 rounded-lg border border-slate-300 bg-white px-3 text-sm" placeholder="e.g. Tally 2026-27/145">
+            <button type="submit" class="bq-btn bq-btn--primary">Save as billed</button>
+        </form>
+    </div>
+    @empty
+    <p class="px-5 py-6 text-sm text-slate-600">No finished tasks waiting. When a task is marked Done it appears here.</p>
+    @endforelse
+</section>
+
+<h2 class="mb-3 text-lg font-bold text-slate-900">Completed service dues and worksheets</h2>
 <div class="space-y-6">
     @forelse($clients as $client)
     <div class="bg-white shadow sm:rounded-lg overflow-hidden">
@@ -87,8 +123,8 @@
     </div>
     @empty
     @include('partials.empty-state', [
-        'title' => 'No unbilled items',
-        'description' => 'All completed work has been invoiced. New dues and worksheets will appear here.',
+        'title' => 'No service dues waiting',
+        'description' => 'Completed service dues and worksheets appear here, ready to invoice.',
         'icon' => 'inbox',
     ])
     @endforelse

@@ -602,6 +602,13 @@ class DashboardLayoutDataService
             ->whereHas('clientService', fn ($q) => $q->whereIn('client_id', $clientIds))
             ->get(['id', 'client_service_id', 'due_date', 'status']);
 
+        $meetings = \App\Models\Meeting::visibleTo($user)
+            ->with('client:id,name')
+            ->where('status', '!=', \App\Models\Meeting::STATUS_CANCELLED)
+            ->whereBetween('starts_at', [$start->copy()->startOfDay(), $end->copy()->endOfDay()])
+            ->orderBy('starts_at')
+            ->get();
+
         $days = [];
         for ($d = $start->copy(); $d->lte($end); $d->addDay()) {
             $onDay = $dues->filter(fn ($x) => $x->due_date->isSameDay($d));
@@ -611,6 +618,14 @@ class DashboardLayoutDataService
                 'count' => $onDay->count(),
                 'open' => $onDay->where('status', '!=', ServiceDue::STATUS_COMPLETED)->count(),
                 'is_today' => $d->isSameDay($this->today),
+                'meetings' => $meetings->filter(fn ($m) => $m->starts_at->isSameDay($d))
+                    ->map(fn ($m) => [
+                        'time' => $m->timeLabel(),
+                        'title' => $m->title,
+                        'client' => $m->client?->name,
+                        'done' => $m->status === \App\Models\Meeting::STATUS_DONE,
+                        'url' => route('meetings.edit', $m),
+                    ])->values()->all(),
                 'items' => $onDay->groupBy(fn ($x) => $x->clientService->service->name ?? 'Other')
                     ->map(fn ($g, $name) => [
                         'name' => $name,

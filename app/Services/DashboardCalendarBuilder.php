@@ -53,7 +53,44 @@ class DashboardCalendarBuilder
             $events = array_merge($events, $this->buildDueEvents($user, $filters));
         }
 
+        if ($filters->showTasks) {
+            $events = array_merge($events, $this->buildMeetingEvents($user, $filters));
+        }
+
         return $events;
+    }
+
+    /** Client meetings, shown at their time (amber). */
+    protected function buildMeetingEvents(User $user, DashboardCalendarFilters $filters): array
+    {
+        if (! \Illuminate\Support\Facades\Schema::hasTable('meetings')) {
+            return [];
+        }
+        $q = \App\Models\Meeting::visibleTo($user)->with('client:id,name')
+            ->where('status', '!=', \App\Models\Meeting::STATUS_CANCELLED)
+            ->whereBetween('starts_at', [Carbon::now()->startOfMonth()->subMonths(12), Carbon::now()->endOfMonth()->addMonths(6)]);
+        if ($filters->assignedTo) {
+            $q->where('user_id', $filters->assignedTo);
+        }
+
+        return $q->get()->map(fn ($m) => [
+            'id' => 'meeting_'.$m->id,
+            'title' => 'Meeting: '.$m->title,
+            'start' => $m->starts_at->format('Y-m-d\\TH:i:s'),
+            'end' => $m->ends_at?->format('Y-m-d\\TH:i:s'),
+            'allDay' => false,
+            'backgroundColor' => $m->status === \App\Models\Meeting::STATUS_DONE ? '#94a3b8' : '#d97706',
+            'borderColor' => $m->status === \App\Models\Meeting::STATUS_DONE ? '#94a3b8' : '#d97706',
+            'editable' => false,
+            'url' => route('meetings.edit', $m),
+            'extendedProps' => [
+                'type' => 'meeting',
+                'db_id' => $m->id,
+                'client_name' => $m->client?->name ?? 'Meeting',
+                'details' => $m->title.' · '.$m->timeLabel().($m->location ? ' · '.$m->location : ''),
+                'status' => $m->status,
+            ],
+        ])->all();
     }
 
     /**

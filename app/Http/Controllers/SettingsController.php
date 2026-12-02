@@ -80,6 +80,7 @@ class SettingsController extends Controller
             $chosen = array_values(array_intersect((array) $request->input('push_prefs', []), $allowed));
             $prefs = is_array($user->notification_preferences) ? $user->notification_preferences : [];
             $prefs['push'] = $chosen;
+            $prefs['push_known'] = $allowed; // types offered when saved; newer types start switched on
             $user->notification_preferences = $prefs;
         }
 

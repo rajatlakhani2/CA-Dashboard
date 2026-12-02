@@ -104,6 +104,11 @@ class User extends Authenticatable
             return true;
         }
 
+        // A notification type added after the person last saved their choices starts switched on.
+        if (array_key_exists('push_known', $prefs) ? ! in_array($type, (array) $prefs['push_known'], true) : $type === 'meeting_reminder') {
+            return true;
+        }
+
         return in_array($type, (array) $prefs['push'], true);
     }
 

@@ -98,7 +98,7 @@
                     <a href="{{ request()->fullUrlWithQuery(['month' => $calendar['next']]) }}" class="rounded-md px-2 py-1 text-slate-700 hover:bg-slate-100" aria-label="Next month">›</a>
                 </div>
             </div>
-            <p class="mb-3 mt-1 text-xs text-slate-600">Darker = more filings due. Click a day.</p>
+            <p class="mb-3 mt-1 text-xs text-slate-600">Darker = more filings due. Click a day to see it or add a task, meeting, reminder or leave.</p>
             <div class="mb-1 grid grid-cols-7 gap-1 text-center text-xs text-slate-600">
                 @foreach(['Sun','Mon','Tue','Wed','Thu','Fri','Sat'] as $d)<span>{{ $d }}</span>@endforeach
             </div>
@@ -111,22 +111,43 @@
                 @endphp
                 <button type="button" @click="sel={{ $d['day'] }}"
                     :class="sel==={{ $d['day'] }} ? 'ring-2 ring-amber-500 ring-offset-1' : ''"
-                    class="flex min-h-12 flex-col items-center justify-center rounded-lg {{ $cls }} {{ $d['is_today'] ? 'outline outline-2 outline-dashed outline-slate-900' : '' }}"
+                    class="relative flex min-h-12 flex-col items-center justify-center rounded-lg {{ $cls }} {{ $d['is_today'] ? 'outline outline-2 outline-dashed outline-slate-900' : '' }}"
                     aria-label="{{ $d['day'] }} {{ $calendar['label'] }}: {{ $n }} filings due">
                     <span class="text-[13px] font-semibold">{{ $d['day'] }}</span>
                     @if($n)<span class="text-xs">{{ $n }}</span>@endif
+                    @if(count($d['meetings'] ?? []))<span class="cal-meet-dot" title="{{ count($d['meetings']) }} meeting(s)"></span>@endif
                 </button>
                 @endforeach
             </div>
-            <div class="mt-4 border-t border-slate-200 pt-3">
-                <p class="mb-2 text-sm font-semibold text-slate-900" x-text="sel + ' {{ $calendar['label'] }}'">{{ collect($calendar['days'])->firstWhere('is_today', true)['day'] ?? '' }} {{ $calendar['label'] }}</p>
+            <div class="mt-4 border-t border-slate-200 pt-3" data-quick-add-refresh>
+                <div class="mb-2 flex items-center justify-between gap-2">
+                    <p class="text-sm font-semibold text-slate-900" x-text="sel + ' {{ $calendar['label'] }}'">{{ collect($calendar['days'])->firstWhere('is_today', true)['day'] ?? '' }} {{ $calendar['label'] }}</p>
+                    <button type="button" class="cal-add-btn" @click="window.dispatchEvent(new CustomEvent('cd-quick-add', { detail: { date: days.find(d => d.day === sel)?.date } }))">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                        Add on this day
+                    </button>
+                </div>
+                <div class="mb-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    <template x-for="q in [['task','Task'],['meeting','Meeting'],['reminder','Reminder'],['leave','Leave']]" :key="q[0]">
+                        <button type="button" class="cal-quick" @click="window.dispatchEvent(new CustomEvent('cd-quick-add', { detail: { type: q[0], date: days.find(d => d.day === sel)?.date } }))" x-text="'+ ' + q[1]"></button>
+                    </template>
+                </div>
+                <template x-for="m in (days.find(d => d.day === sel)?.meetings || [])" :key="m.url">
+                    <a :href="m.url" class="flex items-center justify-between gap-3 border-b border-slate-100 py-2 text-sm hover:bg-slate-50">
+                        <span class="flex min-w-0 items-center gap-2">
+                            <span class="cal-meet-chip">Meeting</span>
+                            <span class="truncate text-slate-900" :class="m.done && 'line-through text-slate-500'" x-text="m.title"></span>
+                        </span>
+                        <span class="whitespace-nowrap font-medium text-slate-700" x-text="m.time"></span>
+                    </a>
+                </template>
                 <template x-for="it in (days.find(d => d.day === sel)?.items || [])" :key="it.name">
                     <div class="flex justify-between gap-3 border-b border-slate-100 py-2 text-sm">
                         <span x-text="it.name" class="text-slate-900"></span>
                         <span class="whitespace-nowrap text-slate-600"><span x-text="it.done"></span> of <span x-text="it.total"></span> filed</span>
                     </div>
                 </template>
-                <p x-show="!(days.find(d => d.day === sel)?.items || []).length" class="text-sm text-slate-600">No filings due on this day.</p>
+                <p x-show="!(days.find(d => d.day === sel)?.items || []).length && !(days.find(d => d.day === sel)?.meetings || []).length" class="text-sm text-slate-600">Nothing on this day yet.</p>
                 <a href="{{ $calendar['url'] }}" class="mt-3 inline-block text-sm font-medium text-indigo-700 underline">Open service dues</a>
             </div>
         </div>

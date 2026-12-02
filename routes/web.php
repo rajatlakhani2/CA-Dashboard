@@ -45,6 +45,15 @@ Route::middleware([
     // Keep-alive from the inactivity timer while someone is working on one page.
     Route::post('/session/ping', fn () => response()->noContent())->name('session.ping');
 
+    // Quick add (+ button on every page, calendar day click) and client meetings.
+    Route::get('/quick-add/options', [\App\Http\Controllers\QuickAddController::class, 'options'])->name('quick-add.options');
+    Route::get('/meetings', [\App\Http\Controllers\MeetingController::class, 'index'])->name('meetings.index');
+    Route::post('/meetings', [\App\Http\Controllers\MeetingController::class, 'store'])->name('meetings.store');
+    Route::get('/meetings/{meeting}/edit', [\App\Http\Controllers\MeetingController::class, 'edit'])->name('meetings.edit');
+    Route::put('/meetings/{meeting}', [\App\Http\Controllers\MeetingController::class, 'update'])->name('meetings.update');
+    Route::patch('/meetings/{meeting}/status', [\App\Http\Controllers\MeetingController::class, 'setStatus'])->name('meetings.status');
+    Route::delete('/meetings/{meeting}', [\App\Http\Controllers\MeetingController::class, 'destroy'])->name('meetings.destroy');
+
     // Android app: push-notification token for this phone.
     Route::post('/app/devices', [\App\Http\Controllers\AppDeviceController::class, 'store'])->name('app.devices.store');
     Route::post('/app/devices/forget', [\App\Http\Controllers\AppDeviceController::class, 'destroy'])->name('app.devices.forget');

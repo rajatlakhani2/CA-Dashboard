@@ -33,6 +33,7 @@ class DashboardController extends Controller
         WorkspaceOnboardingService $onboarding,
     ) {
         \App\Models\Task::refreshAutoPrioritiesOncePerDay();
+        app(\App\Services\Meetings\MeetingReminderService::class)->sendDueThrottled();
         $user = $request->user();
 
         $layout = DashboardLayout::forUser($user);

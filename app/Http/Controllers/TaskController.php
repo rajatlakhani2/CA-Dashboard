@@ -16,6 +16,7 @@ class TaskController extends Controller
     {
         $this->authorize('viewAny', Task::class);
         Task::refreshAutoPrioritiesOncePerDay();
+        app(\App\Services\Meetings\MeetingReminderService::class)->sendDueThrottled();
 
         $user = $request->user();
         $query = Task::with(['client'])->whereNotIn('status', Task::TERMINAL_STATUSES);
@@ -186,6 +187,10 @@ class TaskController extends Controller
                 ->with('demo_tour_resume_step', $resumeStep);
         }
 
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => true, 'id' => $task->id, 'message' => 'Task added'.($task->due_date ? ' for '.$task->due_date->format('D, j M') : '').' · '.$task->priority.' priority.']);
+        }
+
         return redirect()->route('tasks.index')->with('success', 'Task created successfully.');
     }
 
@@ -268,8 +273,34 @@ class TaskController extends Controller
     {
         $this->authorize('markFoc', $task);
 
-        $task->update(['is_billed' => true]);
+        $task->update(['is_billed' => true, 'billing_outcome' => Task::BILLING_FOC, 'billed_at' => now()]);
         return redirect()->back()->with('success', 'Task marked as Free of Cost.');
+    }
+
+    /** Billed outside CA Dashboard (e.g. in Tally): note the bill number and take it off the queue. */
+    public function markBilled(\Illuminate\Http\Request $request, Task $task)
+    {
+        $this->authorize('markFoc', $task);
+        $data = $request->validate(['billing_reference' => 'nullable|string|max:100']);
+
+        $task->update([
+            'is_billed' => true,
+            'billing_outcome' => Task::BILLING_OUTSIDE,
+            'billing_reference' => $data['billing_reference'] ?? null,
+            'billed_at' => now(),
+        ]);
+
+        return redirect()->back()->with('success', 'Task marked as billed'.(! empty($data['billing_reference']) ? ' (bill '.$data['billing_reference'].')' : '').'.');
+    }
+
+    /** Undo: put a task back in the Billing Queue. */
+    public function markUnbilled(Task $task)
+    {
+        $this->authorize('markFoc', $task);
+        abort_if($task->invoice_id, 422, 'This task is linked to an invoice.');
+        $task->update(['is_billed' => false, 'billing_outcome' => null, 'billing_reference' => null, 'billed_at' => null]);
+
+        return redirect()->back()->with('success', 'Task is back in the Billing Queue.');
     }
 
     private function scopeVisibleTasks(Builder $query, User $user): void

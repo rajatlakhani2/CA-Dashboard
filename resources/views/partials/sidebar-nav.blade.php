@@ -18,6 +18,7 @@
         'passwords' => '<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/>',
         'doc-review' => '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h4"/><path d="M14 2v6h6"/><path d="M20 8v3"/><circle cx="16" cy="17" r="3"/><path d="m21 22-2.9-2.9"/>',
         'archive' => '<rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>',
+        'meetings' => '<path d="M8 2v4M16 2v4"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18"/><circle cx="12" cy="15.5" r="2.5"/>',
         'my-day' => '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
         'tasks' => '<path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8M13 12h8M13 18h8"/>',
         'staff' => '<rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M5 16.5a3 3 0 0 1 6 0"/><path d="M14 10h5M14 14h3"/>',
@@ -83,6 +84,7 @@
             $items[] = $item('My Day', route('tasks.my-day'), 'my-day', $on('tasks.my-day'));
             $items[] = $item('Tasks', route('tasks.index'), 'tasks', $on('tasks.*') && ! $on('tasks.my-day'), 'nav-tasks');
         }
+        $items[] = $item('Meetings', route('meetings.index'), 'meetings', $on('meetings.*'));
         if ($mod('staff')) {
             $items[] = $item('Staff Directory', route('staff.index'), 'staff', $on('staff.*'));
         }

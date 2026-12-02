@@ -81,7 +81,12 @@ class PersonalRenewalController extends Controller
             $validated['document_path'] = $path;
         }
 
-        PersonalRenewal::create($validated);
+        $renewal = PersonalRenewal::create($validated);
+
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => true, 'message' => 'Reminder saved for '.$renewal->due_date->format('D, j M').'.']);
+        }
+
 
         return redirect()
             ->route('personal-renewals.index')

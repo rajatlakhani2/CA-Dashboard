@@ -152,3 +152,5 @@
         </div>
     </dialog>
 </div>
+
+@include('dashboard.partials.meetings-today', ['mtClass' => 'mt-3'])

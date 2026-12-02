@@ -11,6 +11,8 @@
         <p class="text-sm mt-3">{{ $tasksToday->count() }} due / overdue · {{ $tasksUpcoming->count() }} upcoming</p>
     </div>
 
+    @include('dashboard.partials.meetings-today')
+
     <section>
         <h2 class="text-sm font-bold text-gray-500 uppercase tracking-wide mb-3">Due today & overdue</h2>
         @forelse($tasksToday as $task)
