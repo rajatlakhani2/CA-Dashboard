@@ -36,12 +36,20 @@ class LeaveController extends Controller
         $userId = auth()->id();
 
         if (\App\Models\Leave::where('user_id', $userId)->whereDate('leave_date', $validated['leave_date'])->exists()) {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'Leave already recorded for this date.', 'errors' => ['leave_date' => ['You have already applied for leave on this date.']]], 422);
+            }
+
             return redirect()->back()->withErrors(['leave_date' => 'You have already applied for leave on this date.'])->withInput();
         }
 
         $validated['user_id'] = $userId;
 
         \App\Models\Leave::create($validated);
+
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => true, 'message' => 'Leave recorded for '.\Illuminate\Support\Carbon::parse($validated['leave_date'])->format('D, j M').'.']);
+        }
 
         return redirect()->route('leaves.index')->with('success', 'Leave recorded successfully.');
     }

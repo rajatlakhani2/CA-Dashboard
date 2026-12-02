@@ -40,7 +40,16 @@ class BillingController extends Controller
             }
         ])->get();
 
-        return view('billing.index', compact('clients'));
+        // Finished tasks (client and internal) waiting to be invoiced, billed outside, or marked free of cost.
+        $tasks = \App\Models\Task::query()
+            ->unbilledForUser(auth()->user())
+            ->with(['client:id,name,client_code', 'assignee:id,name'])
+            ->orderByRaw('client_id is null')
+            ->orderBy('client_id')
+            ->latest('updated_at')
+            ->get();
+
+        return view('billing.index', compact('clients', 'tasks'));
     }
 
     public function applyRules(BillingRuleApplier $applier)

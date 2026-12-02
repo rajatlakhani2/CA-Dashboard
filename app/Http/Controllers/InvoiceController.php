@@ -229,7 +229,7 @@ class InvoiceController extends Controller
 
             // Mark Task as Billed
             if ($request->filled('linked_task')) {
-                \App\Models\Task::where('id', $request->linked_task)->update(['is_billed' => true]);
+                \App\Models\Task::where('id', $request->linked_task)->update(['is_billed' => true, 'billing_outcome' => \App\Models\Task::BILLING_INVOICED, 'billed_at' => now()]);
             }
 
             $this->syncInvoicePaymentUrl($invoice->fresh());

@@ -52,6 +52,9 @@ class Task extends Model
         'priority',
         'priority_auto',
         'is_billed',
+        'billing_outcome',
+        'billing_reference',
+        'billed_at',
         'invoice_id',
         'status',
     ];
@@ -60,7 +63,14 @@ class Task extends Model
         'due_date' => 'date',
         'is_billed' => 'boolean',
         'priority_auto' => 'boolean',
+        'billed_at' => 'datetime',
     ];
+
+    public const BILLING_INVOICED = 'invoiced';
+
+    public const BILLING_OUTSIDE = 'billed_outside';
+
+    public const BILLING_FOC = 'foc';
 
     /*
      * Priority (firm rule, Nov 2026)

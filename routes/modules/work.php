@@ -5,6 +5,12 @@ use Illuminate\Support\Facades\Route;
 Route::patch('/tasks/{task}/mark-foc', [\App\Http\Controllers\TaskController::class, 'markFoc'])
     ->middleware('role:partner,manager')
     ->name('tasks.mark-foc');
+Route::patch('/tasks/{task}/mark-billed', [\App\Http\Controllers\TaskController::class, 'markBilled'])
+    ->middleware('role:partner,manager')
+    ->name('tasks.mark-billed');
+Route::patch('/tasks/{task}/mark-unbilled', [\App\Http\Controllers\TaskController::class, 'markUnbilled'])
+    ->middleware('role:partner,manager')
+    ->name('tasks.mark-unbilled');
 
 Route::middleware('module:tasks')->group(function () {
     Route::get('/my-day', [\App\Http\Controllers\TaskController::class, 'myDay'])->name('tasks.my-day');

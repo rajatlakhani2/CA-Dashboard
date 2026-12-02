@@ -21,6 +21,7 @@ class PushNotificationService
         'task_assigned' => 'A task is assigned to me',
         'due_tomorrow' => 'Morning reminder of what is due tomorrow',
         'payment_received' => 'A client payment is recorded (partners and managers)',
+        'meeting_reminder' => 'Before a client meeting I attend',
     ];
 
     private ?array $credentials = null;
