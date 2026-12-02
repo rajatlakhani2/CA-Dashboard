@@ -24,6 +24,17 @@ abstract class TestCase extends BaseTestCase
         });
     }
 
+    /**
+     * Signing in a test user also counts as having just confirmed the Workspace ID
+     * (the 3-hourly check has its own tests in WorkspaceCheckTest).
+     */
+    public function actingAs(\Illuminate\Contracts\Auth\Authenticatable $user, $guard = null)
+    {
+        $this->withSession([\App\Http\Middleware\RequireWorkspaceCheck::SESSION_KEY => PHP_INT_MAX - 1]);
+
+        return parent::actingAs($user, $guard);
+    }
+
     protected function tearDown(): void
     {
         OrganizationContext::clear();

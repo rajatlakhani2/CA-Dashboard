@@ -1,7 +1,26 @@
+{{-- Any background request that hits the 3-hourly Workspace ID check opens the check screen. --}}
+@auth
+<script>
+(function () {
+    if (window.__cdWorkspaceCheckHooked || !window.fetch) return;
+    window.__cdWorkspaceCheckHooked = true;
+    var original = window.fetch;
+    window.fetch = function () {
+        return original.apply(this, arguments).then(function (res) {
+            if (res.status === 423) {
+                res.clone().json().then(function (d) { if (d && d.workspace_check) window.location.href = d.url || '{{ route('workspace.check') }}'; }).catch(function () {});
+            }
+            return res;
+        });
+    };
+})();
+</script>
+@endauth
 {{-- Auto-logout after inactivity (same behaviour as VouchEx): a countdown warning in the
      last minute, then sign-out. Activity in any open tab of this browser counts. --}}
 @auth
 @php $idleMinutes = \App\Support\SessionIdle::minutesFor(auth()->user()); @endphp
+@if($idleMinutes > 0)
 <div id="cd-idle" class="cd-idle" role="alertdialog" aria-modal="true" aria-labelledby="cd-idle-title" aria-describedby="cd-idle-text" hidden>
     <div class="cd-idle__card">
         <div class="cd-idle__icon" aria-hidden="true">
@@ -74,4 +93,5 @@
     }, 1000);
 })();
 </script>
+@endif
 @endauth

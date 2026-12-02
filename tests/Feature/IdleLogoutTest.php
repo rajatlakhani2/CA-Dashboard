@@ -26,9 +26,24 @@ class IdleLogoutTest extends TestCase
         return User::factory()->create(['role' => 'partner', 'organization_id' => $org->id]);
     }
 
-    public function test_default_limit_is_five_minutes(): void
+    public function test_inactivity_logout_is_off_by_default(): void
     {
-        $this->assertSame(5, SessionIdle::minutesFor($this->partner()));
+        $user = $this->partner();
+        $this->assertSame(0, SessionIdle::minutesFor($user));
+
+        // idle for hours: still signed in
+        $this->actingAs($user)
+            ->withSession(['last_activity_at' => now()->subHours(5)->timestamp])
+            ->get('/home');
+        $this->assertAuthenticated();
+    }
+
+    private function setLimit(User $user, int $minutes): void
+    {
+        OrganizationContext::set($user->organization_id);
+        Setting::create(['key' => 'auto_logout_minutes', 'value' => (string) $minutes, 'organization_id' => $user->organization_id]);
+        OrganizationContext::clear();
+        Setting::flushCache();
     }
 
     public function test_firm_setting_is_used_and_clamped(): void
@@ -45,6 +60,7 @@ class IdleLogoutTest extends TestCase
     public function test_user_idle_past_limit_is_signed_out_on_next_request(): void
     {
         $user = $this->partner();
+        $this->setLimit($user, 5);
         $this->actingAs($user)
             ->withSession(['last_activity_at' => now()->subMinutes(6)->timestamp])
             ->get('/home')
@@ -65,6 +81,7 @@ class IdleLogoutTest extends TestCase
     public function test_background_refresh_does_not_count_as_activity(): void
     {
         $user = $this->partner();
+        $this->setLimit($user, 5);
         $start = now()->subMinutes(2)->timestamp;
         $this->actingAs($user)
             ->withSession(['last_activity_at' => $start])

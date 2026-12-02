@@ -546,10 +546,10 @@
                     <div class="grid grid-cols-6 gap-6">
                         <div class="col-span-6 sm:col-span-3">
                             <label for="auto_logout_minutes" class="block text-sm font-medium text-gray-700">Auto-logout after inactivity (minutes)</label>
-                            <input type="number" name="auto_logout_minutes" id="auto_logout_minutes" min="1" max="120" step="1" required
-                                value="{{ old('auto_logout_minutes', ((int) ($auto_logout_minutes ?? 0)) > 0 ? (int) $auto_logout_minutes : \App\Support\SessionIdle::DEFAULT_MINUTES) }}"
+                            <input type="number" name="auto_logout_minutes" id="auto_logout_minutes" min="0" max="120" step="1"
+                                value="{{ old('auto_logout_minutes', max(0, (int) ($auto_logout_minutes ?? 0))) }}"
                                 class="mt-1 block w-full max-w-[10rem] rounded-md border border-gray-300 px-3 py-2 shadow-sm sm:text-sm focus:border-indigo-500 focus:ring-indigo-500">
-                            <p class="mt-2 text-xs text-gray-500">Anyone in the firm with no activity for this many minutes is signed out automatically, on screen and on the server. A warning with a countdown appears during the last minute. Between 1 and 120 minutes; default 5.</p>
+                            <p class="mt-2 text-xs text-gray-500"><strong>0 = off</strong> (default): nobody is signed out for being idle. Any number from 1 to 120 signs people out after that many idle minutes, with a one-minute warning. Separately, every 3 hours everyone confirms the firm's Workspace ID to continue.</p>
                             @error('auto_logout_minutes')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
                         </div>
                         <div class="col-span-6 sm:col-span-3">

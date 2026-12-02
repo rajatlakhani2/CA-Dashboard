@@ -57,6 +57,7 @@ class LoginController extends Controller
         Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate();
         $request->session()->put('workspace_slug', $organization->slug);
+        \App\Http\Middleware\RequireWorkspaceCheck::markChecked($request);
 
         if (DemoWorkspace::isDemoOrganization($organization)) {
             $user->forceFill(['demo_tour_completed_at' => null])->save();
