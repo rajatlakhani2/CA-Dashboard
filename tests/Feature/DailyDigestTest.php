@@ -62,6 +62,28 @@ class DailyDigestTest extends TestCase
         Http::assertSent(fn ($r) => $r['to'] === '918655235466');
     }
 
+    public function test_green_api_sends_summary_to_my_number_and_settings_save(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-12-02 09:05', 'Asia/Kolkata'));
+        $org = Organization::create(['name' => 'Gw Firm', 'slug' => 'gw-firm', 'is_active' => true]);
+        OrganizationContext::set($org->id);
+        $me = User::factory()->create(['organization_id' => $org->id, 'role' => 'partner', 'name' => 'Rajat Lakhani', 'mobile' => '8655235466']);
+
+        $this->actingAs($me)->put(route('settings.automations.update'), [
+            'auto_daily_digest' => '1', 'auto_daily_digest_hour' => 9, 'meeting_whatsapp_to' => '8655235466',
+            'greenapi_url' => 'https://7103.api.greenapi.com', 'greenapi_instance' => '7103123456', 'greenapi_token' => 'abc123def',
+            'auto_morning_brief_hour' => 9, 'auto_payment_reminder_days' => '7,15,30', 'auto_document_request_days' => 5,
+            'auto_client_hour' => 11, 'auto_weekly_summary_hour' => 8,
+        ])->assertRedirect(route('settings.automations'));
+        $this->actingAs($me)->get(route('settings.automations'))->assertOk()->assertSee('Connected');
+
+        Mail::fake();
+        Http::fake(['7103.api.greenapi.com/*' => Http::response(['idMessage' => 'BAE5F4886F6F2D05'])]);
+        $this->assertSame(2, app(AutomationService::class)->sendDailyDigest($org)['sent']);
+        Http::assertSent(fn ($r) => $r->url() === 'https://7103.api.greenapi.com/waInstance7103123456/sendMessage/abc123def'
+            && $r['chatId'] === '918655235466@c.us' && str_contains($r['message'], 'Good morning, Rajat'));
+    }
+
     public function test_settings_page_shows_daily_summary_and_saves_it(): void
     {
         $org = Organization::create(['name' => 'Digest Firm', 'slug' => 'digest-firm2', 'is_active' => true]);

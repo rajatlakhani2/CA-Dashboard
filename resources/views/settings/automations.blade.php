@@ -25,7 +25,11 @@
 
     @unless($whatsappReady)
     <div class="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
-        <strong>WhatsApp isn’t connected yet.</strong> WhatsApp messages will be logged as failed until the Meta WhatsApp token and phone number ID are added to the server’s <code>.env</code>.
+        @if($personalWhatsappReady ?? false)
+        <strong>Your own WhatsApp is connected</strong> (daily summary and meeting reminders, via GREEN-API). WhatsApp to <strong>staff and clients</strong> still needs the Meta WhatsApp API keys in the server’s <code>.env</code>.
+        @else
+        <strong>WhatsApp isn’t connected yet.</strong> For your own reminders, use the free 5-minute setup in <strong>Daily summary to you</strong> below. WhatsApp to staff and clients needs the Meta WhatsApp API keys in the server’s <code>.env</code>.
+        @endif
     </div>
     @endunless
     @unless($mailReady)
@@ -80,6 +84,30 @@
                 </label>
             </div>
             <p class="mt-2 text-xs text-slate-500">This number also gets every client-meeting reminder on WhatsApp. Staff never get these on WhatsApp.</p>
+            <div class="mt-4 rounded-xl border {{ ($personalWhatsappReady ?? false) ? 'border-emerald-300 bg-emerald-50' : 'border-slate-200 bg-white' }} p-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-sm font-bold text-slate-900">Connect WhatsApp for your own reminders (free, 5 minutes)</h3>
+                    @if($personalWhatsappReady ?? false)<span class="rounded-full bg-emerald-600 px-2.5 py-0.5 text-xs font-bold text-white">Connected</span>@endif
+                </div>
+                <ol class="mt-2 list-decimal space-y-1 pl-5 text-sm text-slate-700">
+                    <li>Sign up free at <a href="https://console.green-api.com" target="_blank" rel="noopener" class="font-semibold text-indigo-700 underline">console.green-api.com</a> and create an instance on the free <strong>Developer</strong> plan.</li>
+                    <li>Scan its QR code from WhatsApp → <em>Linked devices</em> on the phone that should <strong>send</strong> the reminders. Best: your office WhatsApp number, so reminders arrive on your personal number with a notification.</li>
+                    <li>Copy <strong>apiUrl</strong>, <strong>idInstance</strong> and <strong>apiTokenInstance</strong> into the boxes below, click <strong>Save automations</strong>, then <strong>Send today’s summary now</strong>.</li>
+                </ol>
+                <div class="mt-3 grid gap-3 text-sm text-slate-700 sm:grid-cols-3">
+                    <label class="flex flex-col gap-1">apiUrl
+                        <input type="text" name="greenapi_url" value="{{ old('greenapi_url', $settings['greenapi_url']) }}" autocomplete="off" placeholder="https://7103.api.greenapi.com" class="min-h-10 rounded-lg border border-slate-300 bg-white px-3">
+                    </label>
+                    <label class="flex flex-col gap-1">idInstance
+                        <input type="text" name="greenapi_instance" value="{{ old('greenapi_instance', $settings['greenapi_instance']) }}" autocomplete="off" inputmode="numeric" placeholder="7103123456" class="min-h-10 rounded-lg border border-slate-300 bg-white px-3">
+                    </label>
+                    <label class="flex flex-col gap-1">apiTokenInstance
+                        <input type="password" name="greenapi_token" value="{{ old('greenapi_token', $settings['greenapi_token']) }}" autocomplete="off" placeholder="paste token" class="min-h-10 rounded-lg border border-slate-300 bg-white px-3">
+                    </label>
+                </div>
+                @foreach(['greenapi_url', 'greenapi_instance', 'greenapi_token'] as $f)@error($f)<p class="mt-2 text-sm text-red-700">{{ $message }}</p>@enderror @endforeach
+                <p class="mt-2 text-xs text-slate-500">Used only for messages to your own number (daily summary and meeting reminders). WhatsApp to staff and clients is unchanged. Keep the sending phone connected to the internet.</p>
+            </div>
             @error('meeting_whatsapp_to')<p class="mt-2 text-sm text-red-700">{{ $message }}</p>@enderror
             @if($preview['daily_digest'])
             <details class="mt-3">
