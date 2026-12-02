@@ -321,7 +321,7 @@ class SettingsController extends Controller
             'company_logo_path' => 'nullable|string|max:255',
             'invoice_signatory_name' => 'nullable|string|max:255',
             'auto_backup_enabled' => 'nullable|in:0,1',
-            'auto_logout_minutes' => 'nullable|integer|min:1|max:120',
+            'auto_logout_minutes' => 'nullable|integer|min:0|max:120',
         ];
     }
 

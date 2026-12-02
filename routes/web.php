@@ -39,6 +39,9 @@ Route::middleware([
     \App\Http\Middleware\RestrictArticleAccess::class,
 ])->group(function () {
     Route::post('/logout', [\App\Http\Controllers\LoginController::class, 'logout'])->name('logout');
+    // Every 3 hours: confirm the firm's Workspace ID (no password needed).
+    Route::get('/confirm-workspace', [\App\Http\Controllers\WorkspaceCheckController::class, 'show'])->name('workspace.check');
+    Route::post('/confirm-workspace', [\App\Http\Controllers\WorkspaceCheckController::class, 'check'])->middleware('throttle:10,1')->name('workspace.check.submit');
     // Keep-alive from the inactivity timer while someone is working on one page.
     Route::post('/session/ping', fn () => response()->noContent())->name('session.ping');
 

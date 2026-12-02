@@ -21,7 +21,11 @@ class EnforceSessionIdle
             return $next($request);
         }
 
-        $limit = SessionIdle::minutesFor(auth()->user()) * 60;
+        $minutes = SessionIdle::minutesFor(auth()->user());
+        if ($minutes <= 0) {
+            return $next($request); // inactivity sign-out switched off for this firm
+        }
+        $limit = $minutes * 60;
         $last = (int) session('last_activity_at', 0);
         $now = now()->timestamp;
 
