@@ -50,6 +50,7 @@
         'automations' => '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
         'mf' => '<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/><circle cx="19" cy="8" r="1"/>',
         'lic' => '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12h6M12 9v6"/>',
+        'financials' => '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/>',
         'system' => '<rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><path d="M6 6h.01M6 18h.01"/>',
     ];
 
@@ -175,6 +176,12 @@
             }
         }
         $groups[] = ['Insights', $items];
+
+        $items = [];
+        if (config('services.fs_tool.enabled')) {
+            $items[] = $item('Financials from TB', route('tools.financials'), 'financials', $on('tools.financials'));
+        }
+        $groups[] = ['Tools', $items];
 
         $items = [];
         if ($canManageFirm) {

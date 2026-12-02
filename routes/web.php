@@ -102,6 +102,15 @@ Route::middleware([
         ->middleware('module:dashboard')
         ->name('dashboard');
 
+    // Tools: Financials from TB (embedded Streamlit app)
+    Route::get('/tools/financials', function () {
+        abort_unless(config('services.fs_tool.enabled'), 404);
+
+        return view('tools.financials', [
+            'toolUrl' => rtrim((string) config('services.fs_tool.url'), '/'),
+        ]);
+    })->name('tools.financials');
+
     require __DIR__ . '/modules/operations.php';
     require __DIR__ . '/modules/clients.php';
     require __DIR__ . '/modules/work.php';

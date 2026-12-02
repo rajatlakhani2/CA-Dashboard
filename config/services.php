@@ -47,4 +47,11 @@ return [
         'phone_number_id' => env('WHATSAPP_PHONE_NUMBER_ID'),
     ],
 
+    // "Financials from TB" tool (Python / Streamlit, runs on the user's PC - see start-app.bat).
+    // Shown in the sidebar only when running locally, or when FS_TOOL_URL points at a hosted copy.
+    'fs_tool' => [
+        'url' => env('FS_TOOL_URL', 'http://127.0.0.1:8501'),
+        'enabled' => (bool) env('FS_TOOL_ENABLED', env('FS_TOOL_URL') || env('APP_ENV') === 'local'),
+    ],
+
 ];
