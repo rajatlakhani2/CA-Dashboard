@@ -26,6 +26,7 @@ class AutomationController extends Controller
 
         return view('settings.automations', [
             'settings' => AutomationSettings::all(),
+            'personalWhatsappReady' => \App\Services\WhatsApp\PersonalWhatsApp::connected($user->organization_id),
             'meetingWhatsappTo' => \App\Services\Meetings\MeetingReminderService::whatsappNumberFor($user->organization_id),
             'whatsappReady' => filled(config('services.whatsapp.token')) && filled(config('services.whatsapp.phone_number_id'))
                 && ! str_contains((string) config('services.whatsapp.token'), 'your_meta_app'),
@@ -69,12 +70,25 @@ class AutomationController extends Controller
             'whatsapp_limit' => ['nullable', 'boolean'],
             'whatsapp_only_to' => ['nullable', 'string', 'max:200'],
             'meeting_whatsapp_to' => ['nullable', 'string', 'max:20'],
+            'greenapi_url' => ['nullable', 'url', 'max:120', 'regex:/^https:\/\/[a-z0-9.-]+$/i'],
+            'greenapi_instance' => ['nullable', 'string', 'max:20', 'regex:/^\d+$/'],
+            'greenapi_token' => ['nullable', 'string', 'max:80', 'regex:/^[A-Za-z0-9]+$/'],
         ], [
+            'greenapi_url.regex' => 'Copy the apiUrl exactly, e.g. https://7103.api.greenapi.com',
+            'greenapi_instance.regex' => 'The idInstance is a number, e.g. 7103123456.',
+            'greenapi_token.regex' => 'Copy the apiTokenInstance exactly (letters and numbers).',
             'auto_payment_reminder_days.regex' => 'Enter days as numbers separated by commas, e.g. 7,15,30.',
         ]);
 
         foreach (['auto_daily_digest', 'auto_morning_brief', 'auto_payment_reminders', 'auto_document_requests', 'auto_weekly_summary'] as $flag) {
             $data[$flag] = $request->boolean($flag) ? '1' : '0';
+        }
+        foreach (['greenapi_url', 'greenapi_instance', 'greenapi_token'] as $k) {
+            if ($request->has($k)) {
+                $data[$k] = trim((string) ($data[$k] ?? ''));
+            } else {
+                unset($data[$k]);
+            }
         }
         if (! isset($data['auto_daily_digest_hour'])) {
             unset($data['auto_daily_digest_hour']);

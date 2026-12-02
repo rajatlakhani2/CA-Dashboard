@@ -77,7 +77,7 @@ class MeetingReminderService
                     .(WhatsAppService::normalise($user->mobile) !== $waTo ? "\n*Attendee:* {$user->name}" : '')
                     .($m->location ? "\n*Where:* {$m->location}" : '')
                     .($m->notes ? "\n\n{$m->notes}" : '');
-                app(WhatsAppService::class)->sendMessage($waTo, $text, true);
+                \App\Services\WhatsApp\PersonalWhatsApp::send($m->organization_id, $text);
             } catch (\Throwable $e) {
                 Log::warning('Meeting reminder WhatsApp failed: '.$e->getMessage());
             }

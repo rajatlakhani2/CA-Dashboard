@@ -508,7 +508,9 @@ class AutomationService
         $detail = null;
         try {
             if ($channel === 'whatsapp') {
-                $res = $this->whatsApp->sendMessage($to, $text);
+                $res = $type === 'daily_digest'
+                    ? \App\Services\WhatsApp\PersonalWhatsApp::send($org->id, $text)
+                    : $this->whatsApp->sendMessage($to, $text);
                 if (! empty($res['skipped'])) {
                     return 'skipped'; // limited to the firm's "WhatsApp only to" numbers; nothing is logged
                 }
