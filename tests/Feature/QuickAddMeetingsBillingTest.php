@@ -48,7 +48,7 @@ class QuickAddMeetingsBillingTest extends TestCase
             ->assertJsonPath('types', ['task', 'meeting', 'reminder', 'leave'])
             ->assertJsonFragment(['name' => 'Quick Client']);
 
-        $this->actingAs($this->partner)->get(route('clients.index'))->assertOk()->assertSee('class="qa-tab"', false);
+        $this->actingAs($this->partner)->get(route('clients.index'))->assertOk()->assertSee('class="qa-fab"', false);
     }
 
     public function test_quick_add_task_reminder_and_leave_save_as_json(): void
