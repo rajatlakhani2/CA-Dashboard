@@ -56,6 +56,18 @@
             @error('whatsapp_only_to')<p class="mt-2 text-sm text-red-700">{{ $message }}</p>@enderror
         </section>
 
+        {{-- Meeting reminders on WhatsApp --}}
+        <section class="rounded-2xl border border-slate-200 bg-white p-5">
+            <h2 class="text-lg font-bold text-slate-900">Meeting reminders on WhatsApp</h2>
+            <p class="mt-1 text-sm text-slate-600">Every client meeting reminder goes on WhatsApp to <strong>this one number only</strong> (with the attendee’s name if it isn’t you). Staff still get their own phone notification and email; nobody else gets WhatsApp.</p>
+            <label class="mt-3 flex flex-wrap items-center gap-2 text-sm text-slate-700">Send to
+                <input type="text" name="meeting_whatsapp_to" value="{{ old('meeting_whatsapp_to', $meetingWhatsappTo ?? auth()->user()->mobile) }}"
+                    placeholder="918655235466" class="min-h-10 w-60 max-w-full rounded-lg border border-slate-300 bg-white px-3">
+                <span class="text-slate-500">with country code</span>
+            </label>
+            @error('meeting_whatsapp_to')<p class="mt-2 text-sm text-red-700">{{ $message }}</p>@enderror
+        </section>
+
         {{-- Morning brief --}}
         <section class="rounded-2xl border border-slate-200 bg-white p-5" x-data="{ on: {{ $settings['auto_morning_brief'] === '1' ? 'true' : 'false' }} }">
             <div class="flex flex-wrap items-start justify-between gap-3">

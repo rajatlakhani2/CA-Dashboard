@@ -12,7 +12,8 @@ use Illuminate\Support\Facades\Mail;
 
 /**
  * Sends each meeting's reminder once, when "remind_minutes" before the start is reached:
- * phone notification, WhatsApp (to the attendee's own number) and email.
+ * phone notification and email to the attendee, and WhatsApp to ONE firm number only
+ * (Settings → Automations → "Meeting reminders on WhatsApp"; defaults to the first partner's mobile).
  */
 class MeetingReminderService
 {
@@ -68,13 +69,15 @@ class MeetingReminderService
             Log::warning('Meeting reminder push failed: '.$e->getMessage());
         }
 
-        if (! empty($user->mobile)) {
+        $waTo = self::whatsappNumberFor($m->organization_id);
+        if ($waTo) {
             try {
                 $text = "📅 *Meeting reminder*\n\n*{$m->title}*\n*When:* {$when}"
                     .($m->client ? "\n*Client:* {$m->client->name}" : '')
+                    .(WhatsAppService::normalise($user->mobile) !== $waTo ? "\n*Attendee:* {$user->name}" : '')
                     .($m->location ? "\n*Where:* {$m->location}" : '')
                     .($m->notes ? "\n\n{$m->notes}" : '');
-                app(WhatsAppService::class)->sendMessage($user->mobile, $text);
+                app(WhatsAppService::class)->sendMessage($waTo, $text, true);
             } catch (\Throwable $e) {
                 Log::warning('Meeting reminder WhatsApp failed: '.$e->getMessage());
             }
@@ -87,5 +90,19 @@ class MeetingReminderService
                 Log::warning('Meeting reminder email failed: '.$e->getMessage());
             }
         }
+    }
+
+    /** The single number that receives meeting reminders on WhatsApp for a workspace. */
+    public static function whatsappNumberFor(?int $orgId): ?string
+    {
+        $set = \App\Models\Setting::withoutGlobalScopes()->where('organization_id', $orgId)
+            ->where('key', 'meeting_whatsapp_to')->value('value');
+        if ($n = WhatsAppService::normalise($set)) {
+            return $n;
+        }
+        $partnerMobile = \App\Models\User::withoutGlobalScopes()->where('organization_id', $orgId)
+            ->where('role', 'partner')->whereNotNull('mobile')->where('mobile', '!=', '')->orderBy('id')->value('mobile');
+
+        return WhatsAppService::normalise($partnerMobile);
     }
 }

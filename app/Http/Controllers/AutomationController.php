@@ -26,6 +26,7 @@ class AutomationController extends Controller
 
         return view('settings.automations', [
             'settings' => AutomationSettings::all(),
+            'meetingWhatsappTo' => \App\Services\Meetings\MeetingReminderService::whatsappNumberFor($user->organization_id),
             'whatsappReady' => filled(config('services.whatsapp.token')) && filled(config('services.whatsapp.phone_number_id'))
                 && ! str_contains((string) config('services.whatsapp.token'), 'your_meta_app'),
             'mailReady' => ! in_array(config('mail.default'), ['log', 'array', null], true),
@@ -64,6 +65,7 @@ class AutomationController extends Controller
             'auto_weekly_summary_hour' => ['required', 'integer', 'between:6,12'],
             'whatsapp_limit' => ['nullable', 'boolean'],
             'whatsapp_only_to' => ['nullable', 'string', 'max:200'],
+            'meeting_whatsapp_to' => ['nullable', 'string', 'max:20'],
         ], [
             'auto_payment_reminder_days.regex' => 'Enter days as numbers separated by commas, e.g. 7,15,30.',
         ]);
@@ -80,6 +82,15 @@ class AutomationController extends Controller
         }
         $data['whatsapp_only_to'] = $request->boolean('whatsapp_limit') ? $numbers : '';
         unset($data['whatsapp_limit']);
+        if (filled($data['meeting_whatsapp_to'] ?? null)) {
+            $n = \App\Services\WhatsAppService::normalise($data['meeting_whatsapp_to']);
+            if (! $n) {
+                return back()->withInput()->withErrors(['meeting_whatsapp_to' => 'Enter the mobile number with country code, e.g. 918655235466.']);
+            }
+            $data['meeting_whatsapp_to'] = $n;
+        } else {
+            $data['meeting_whatsapp_to'] = '';
+        }
 
         AutomationSettings::save($data);
 
