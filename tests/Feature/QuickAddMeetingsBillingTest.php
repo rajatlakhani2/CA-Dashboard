@@ -48,7 +48,7 @@ class QuickAddMeetingsBillingTest extends TestCase
             ->assertJsonPath('types', ['task', 'meeting', 'reminder', 'leave'])
             ->assertJsonFragment(['name' => 'Quick Client']);
 
-        $this->actingAs($this->partner)->get(route('clients.index'))->assertOk()->assertSee('class="qa-tab"', false);
+        $this->actingAs($this->partner)->get(route('clients.index'))->assertOk()->assertSee('class="qa-fab"', false);
     }
 
     public function test_quick_add_task_reminder_and_leave_save_as_json(): void
@@ -115,6 +115,25 @@ class QuickAddMeetingsBillingTest extends TestCase
         // moving the meeting re-arms the reminder
         $this->actingAs($this->partner)->put(route('meetings.update', $m), ['date' => '2026-12-03', 'start_time' => '11:00', 'remind_minutes' => 30, 'client_id' => $this->client->id])->assertRedirect();
         $this->assertNull($m->fresh()->reminded_at);
+    }
+
+    public function test_meeting_whatsapp_goes_only_to_the_chosen_number(): void
+    {
+        Mail::fake();
+        config(['services.whatsapp.token' => 'tok', 'services.whatsapp.phone_number_id' => '123']);
+        \Illuminate\Support\Facades\Http::fake(['*' => \Illuminate\Support\Facades\Http::response(['messages' => [['id' => 'x']]])]);
+        $this->partner->forceFill(['mobile' => '8655235466'])->save();
+        $this->staff->forceFill(['mobile' => '9000000001'])->save();
+
+        Meeting::create(['title' => 'Staff visit', 'client_id' => $this->client->id, 'user_id' => $this->staff->id, 'created_by' => $this->staff->id, 'starts_at' => '2026-12-02 10:20', 'remind_minutes' => 30, 'status' => 'scheduled']);
+        $this->assertSame(1, app(MeetingReminderService::class)->sendDue());
+
+        \Illuminate\Support\Facades\Http::assertSentCount(1);
+        \Illuminate\Support\Facades\Http::assertSent(fn ($r) => $r['to'] === '918655235466' && str_contains($r['text']['body'], 'Attendee:'));
+
+        // a different number chosen in Settings → Automations wins
+        \App\Models\Setting::set('meeting_whatsapp_to', '919999999999');
+        $this->assertSame('919999999999', MeetingReminderService::whatsappNumberFor($this->partner->organization_id));
     }
 
     public function test_finished_tasks_land_in_billing_queue_with_invoice_billed_and_foc(): void

@@ -7,10 +7,9 @@
 @php $qaUser = auth()->user(); @endphp
 @unless($qaUser->isArticle())
 <div x-data="cdQuickAdd()" x-init="init()" @cd-quick-add.window="open($event.detail || {})" @open-mobile-fab.window="open({})" @keydown.escape.window="close()" class="qa-root">
-    {{-- right-edge tab (laptop) --}}
-    <button type="button" class="qa-tab" @click="open({})" aria-label="Quick add: task, meeting, reminder or leave" title="Quick add">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-        <span>Add</span>
+    {{-- round floating + button (bottom-right, every page) --}}
+    <button type="button" class="qa-fab" :class="show && 'is-open'" @click="show ? close() : open({})" aria-label="Quick add: task, meeting, reminder or leave" title="Quick add">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
     </button>
 
     <div x-show="show" x-cloak class="qa-backdrop" @click="close()" x-transition.opacity></div>

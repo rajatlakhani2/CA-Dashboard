@@ -552,3 +552,25 @@ html.qa-open { overflow: hidden; }
 .bq-btn--primary { background: var(--cd-primary); border-color: var(--cd-primary); color: #fff !important; }
 .bq-btn--primary:hover { background: var(--cd-primary-hover); }
 @media (max-width: 520px) { .qa-grid--3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .qa-grid--3 > :first-child { grid-column: 1 / -1; } }
+/* Quick add — round floating + button, bottom-right */
+.qa-tab { display: none !important; }
+.qa-fab { position: fixed; right: 24px; bottom: 24px; z-index: 60; width: 58px; height: 58px; border-radius: 9999px; border: 0; display: grid; place-items: center; color: #fff; cursor: pointer;
+  background: radial-gradient(circle at 30% 25%, #60a5fa 0%, #3b82f6 35%, #2563eb 65%, #4f46e5 100%);
+  box-shadow: 0 10px 24px -6px rgba(37, 99, 235, .55), 0 4px 10px rgba(15, 23, 42, .18), inset 0 1px 0 rgba(255, 255, 255, .35);
+  transition: transform .25s cubic-bezier(.34, 1.56, .64, 1), box-shadow .2s ease; }
+.qa-fab::before { content: ""; position: absolute; inset: -5px; border-radius: inherit; border: 2px solid rgba(59, 130, 246, .28); pointer-events: none; }
+.qa-fab svg { transition: transform .3s cubic-bezier(.34, 1.56, .64, 1); }
+.qa-fab:hover { transform: translateY(-2px) scale(1.06); box-shadow: 0 16px 30px -8px rgba(37, 99, 235, .65), 0 6px 14px rgba(15, 23, 42, .2), inset 0 1px 0 rgba(255, 255, 255, .35); }
+.qa-fab:active { transform: scale(.95); }
+.qa-fab:focus-visible { outline: none; box-shadow: 0 0 0 4px rgba(96, 165, 250, .55), 0 10px 24px -6px rgba(37, 99, 235, .55); }
+.qa-fab.is-open svg { transform: rotate(135deg); }
+[data-theme="dark"] .qa-fab::before { border-color: rgba(96, 165, 250, .35); }
+@media (max-width: 1023px) {
+  .qa-fab { right: 16px; bottom: calc(70px + env(safe-area-inset-bottom, 0px)); width: 54px; height: 54px; }
+  .qa-fab.is-open { display: none; }
+  body:has(.te-savebar) .qa-fab { display: none; }
+}
+@media print { .qa-fab { display: none; } }
+/* keep the demo "Take a tour" pill clear of the + button */
+.demo-tour-fab { right: 96px !important; }
+@media (max-width: 1023px) { .demo-tour-fab { right: 82px !important; } }
