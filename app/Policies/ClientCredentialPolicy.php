@@ -8,9 +8,16 @@ use App\Models\User;
 
 class ClientCredentialPolicy
 {
+    /** Partners and managers see client logins; other staff only their own clients' (if the module is on for them). */
     public function viewAny(User $user): bool
     {
-        return $user->hasRole('partner', 'manager') && $user->canAccessModule('credentials');
+        return ! $user->isArticle() && $user->canAccessModule('credentials');
+    }
+
+    /** The firm's own logins (ICAI, ERI, bank…) are for partners only. */
+    public function firmLogins(User $user): bool
+    {
+        return $user->isPartner() && $user->canAccessModule('credentials');
     }
 
     public function create(User $user): bool
@@ -47,6 +54,12 @@ class ClientCredentialPolicy
     {
         if (! $user->canAccessModule('credentials')) {
             return false;
+        }
+        if ((int) $credential->organization_id !== (int) $user->organization_id) {
+            return false;
+        }
+        if ($credential->client_id === null) {
+            return $user->isPartner();
         }
 
         if ($user->hasRole('partner', 'manager')) {

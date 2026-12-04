@@ -159,6 +159,7 @@ class GoLiveReadinessTest extends TestCase
             'invoices.index',
             'smart-documents.index',
             'time-entries.index',
+            'credentials.index', // own clients' logins only
         ] as $allowed) {
             $this->actingAs($associate)->get(route($allowed))->assertOk();
         }
@@ -168,7 +169,6 @@ class GoLiveReadinessTest extends TestCase
             'payments.index',
             'reports.index',
             'staff.index',
-            'credentials.index',
             'partner.dashboard',
             'workload.index',
             'collections.index',

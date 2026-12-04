@@ -89,12 +89,12 @@ class FirmLiveQATest extends TestCase
             'expenses.index',
             'reports.index',
             'staff.index',
-            'credentials.index',
             'tds.index',
             'dscs.index',
             'compliance.index',
         ];
 
+        $this->actingAs($associate)->get(route('credentials.index'))->assertOk(); // only their own clients' logins
         foreach ($forbidden as $route) {
             $this->actingAs($associate)->get(route($route))->assertForbidden();
         }

@@ -62,8 +62,8 @@ class GovernmentPortalLauncher
 
         $query = ClientCredential::query()
             ->with(['client:id,name,client_code,group_name,branch_id,tan'])
-            ->whereHas('client', function (Builder $clientQuery) {
-                $clientQuery->whereNull('deleted_at');
+            ->whereHas('client', function (Builder $clientQuery) use ($user) {
+                $clientQuery->whereNull('deleted_at')->visibleTo($user);
             })
             ->where(function (Builder $builder) use ($portal) {
                 $builder->whereIn('category', $portal['categories']);

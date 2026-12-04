@@ -207,6 +207,10 @@
             </div>
             @endif
 
+            @if(auth()->user()?->role !== 'article')
+            @include('clients.partials.doc-lists')
+            @endif
+
             @if(auth()->user()?->managesFirmModules() || auth()->user()?->canAccessModule('tasks'))
             @if(isset($documentChecklists) && $documentChecklists->isNotEmpty())
             <div id="document-checklists" class="bg-white shadow sm:rounded-lg overflow-hidden p-4 border border-amber-100">

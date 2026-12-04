@@ -12,8 +12,15 @@ class ClientCredentialController extends Controller
     {
         $this->authorize('viewAny', ClientCredential::class);
 
+        $user = $request->user();
+        $firm = $request->query('tab') === 'firm' && $user->can('firmLogins', ClientCredential::class);
         $query = ClientCredential::with(['client', 'lastAccessedBy']);
-        $this->scopeCredentialsToUser($query);
+        if ($firm) {
+            $query->whereNull('client_id');
+        } else {
+            $query->whereNotNull('client_id')->whereHas('client', fn ($c) => $c->visibleTo($user));
+            $this->scopeCredentialsToUser($query);
+        }
 
         if ($request->filled('category')) {
             $query->where('category', $request->category);
@@ -24,6 +31,7 @@ class ClientCredentialController extends Controller
             $query->where(function ($q) use ($search) {
                 $q->where('portal_name', 'like', "%{$search}%")
                     ->orWhere('username', 'like', "%{$search}%")
+                    ->orWhere('notes', 'like', "%{$search}%")
                     ->orWhereHas('client', function ($clientQuery) use ($search) {
                         $clientQuery->where('name', 'like', "%{$search}%")
                             ->orWhere('group_name', 'like', "%{$search}%");
@@ -36,6 +44,8 @@ class ClientCredentialController extends Controller
         return view('credentials.index', [
             'credentials' => $credentials,
             'categories' => \App\Models\ClientCredential::CATEGORIES,
+            'tab' => $firm ? 'firm' : 'clients',
+            'canFirm' => $user->can('firmLogins', ClientCredential::class),
         ]);
     }
 
@@ -44,6 +54,17 @@ class ClientCredentialController extends Controller
         $this->authorize('create', ClientCredential::class);
 
         $validated = $request->validated();
+
+        if ($request->boolean('firm')) {
+            $this->authorize('firmLogins', ClientCredential::class);
+            unset($validated['firm']);
+            $validated['client_id'] = null;
+            $validated['category'] = $validated['category'] ?? ClientCredential::CATEGORY_OTHER;
+            ClientCredential::create($validated);
+
+            return redirect()->route('credentials.index', ['tab' => 'firm'])->with('success', 'Firm login saved.');
+        }
+        unset($validated['firm']);
 
         $this->authorize('createForClient', [ClientCredential::class, Client::findOrFail($validated['client_id'])]);
 

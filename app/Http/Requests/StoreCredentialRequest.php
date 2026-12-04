@@ -16,7 +16,8 @@ class StoreCredentialRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'client_id' => 'required|exists:clients,id',
+            'firm' => 'nullable|boolean',
+            'client_id' => 'required_unless:firm,1|nullable|exists:clients,id',
             'portal_name' => 'required|string|max:255',
             'category' => ['nullable', 'string', Rule::in(ClientCredential::CATEGORIES)],
             'username' => 'nullable|string|max:255',

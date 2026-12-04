@@ -793,3 +793,15 @@ body.theme-executive .qa-fab { background: radial-gradient(circle at 30% 25%, #f
 body.theme-executive .qa-fab::before { border-color: rgba(202, 138, 4, .3); }
 body.theme-dense .qa-fab { background: radial-gradient(circle at 30% 25%, #5eead4 0%, #14b8a6 40%, #0f766e 100%); box-shadow: 0 10px 24px -6px rgba(15, 118, 110, .55), 0 4px 10px rgba(15, 23, 42, .18); }
 body.theme-dense .qa-fab::before { border-color: rgba(20, 184, 166, .3); }
+/* Checklists & notes */
+.dl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.dl-card { display: flex; flex-direction: column; gap: 4px; padding: 14px; border: 1px solid var(--cd-border); border-radius: 14px; background: var(--cd-surface); text-decoration: none; transition: border-color .15s, transform .15s; }
+.dl-card:hover { border-color: var(--cd-primary); transform: translateY(-1px); }
+.dl-card__cat { align-self: flex-start; padding: 2px 8px; border-radius: 999px; background: var(--cd-primary-soft); color: var(--cd-primary-text); font-size: .7rem; font-weight: 700; }
+.dl-card__title { font-size: .95rem; font-weight: 700; color: var(--cd-text); }
+.dl-card__meta { font-size: .78rem; color: var(--cd-muted); } .dl-card__meta b { color: #b45309; }
+.dl-items { margin: 0; padding-left: 1.4rem; list-style: decimal; display: grid; gap: 6px; font-size: .92rem; color: var(--cd-text); }
+.dl-tick { display: flex; align-items: flex-start; gap: 8px; font-size: .85rem; color: #334155; cursor: pointer; }
+.dl-tick input { margin-top: 2px; width: 18px; height: 18px; accent-color: #16a34a; flex-shrink: 0; }
+.dl-tick:has(input:checked) span { color: #15803d; text-decoration: line-through; }
+[data-theme="dark"] .dl-tick { color: #cbd5e1; }
