@@ -14,7 +14,7 @@ class QuickAddController extends Controller
     public function options(Request $request)
     {
         $user = $request->user();
-        $team = $user->managesFirmModules() ? User::orderBy('name')->get(['id', 'name']) : collect([$user->only(['id', 'name'])]);
+        $team = $user->managesFirmModules() ? User::query()->where('organization_id', $user->organization_id)->orderBy('name')->get(['id', 'name']) : collect([$user->only(['id', 'name'])]);
 
         return response()->json([
             'me' => $user->id,

@@ -65,7 +65,9 @@ class MonthlyRemindersTest extends TestCase
 
     public function test_partner_sets_up_reminder_and_this_months_list_and_tasks_are_made_once(): void
     {
-        $this->actingAs($this->partner)->get(route('monthly-reminders.create'))->assertOk()->assertSee('Alpha Traders')->assertSee('ગુજરાતી');
+        $outsider = User::factory()->create(['organization_id' => Organization::create(['name' => 'Other', 'slug' => 'other-mr', 'is_active' => true])->id, 'role' => 'staff', 'name' => 'Outside Person']);
+        $this->actingAs($this->partner)->get(route('monthly-reminders.create'))->assertOk()->assertSee('Alpha Traders')->assertSee('ગુજરાતી')->assertDontSee('Outside Person');
+        $this->actingAs($this->partner)->post(route('monthly-reminders.store'), $this->payload(['assigned_to' => $outsider->id]))->assertSessionHasErrors('assigned_to');
         $this->actingAs($this->partner)->post(route('monthly-reminders.store'), $this->payload())
             ->assertRedirect(route('monthly-reminders.index'));
 
@@ -111,6 +113,15 @@ class MonthlyRemindersTest extends TestCase
         $this->assertSame('gu', $run->fresh()->wa_lang);
         $this->actingAs($this->staff)->postJson(route('monthly-reminders.sent', $run), ['undo' => 1])->assertOk();
         $this->assertNull($run->fresh()->wa_sent_at);
+    }
+
+    public function test_form_with_a_mistake_comes_back_with_the_message_not_an_error_page(): void
+    {
+        $this->actingAs($this->partner)->from(route('monthly-reminders.create'))
+            ->post(route('monthly-reminders.store'), $this->payload(['client_ids' => []]))
+            ->assertRedirect(route('monthly-reminders.create'));
+        $this->actingAs($this->partner)->withSession(['errors' => (new \Illuminate\Support\ViewErrorBag)->put('default', new \Illuminate\Support\MessageBag(['client_ids' => 'Tick at least one client.']))])
+            ->get(route('monthly-reminders.create'))->assertOk()->assertSee('Tick at least one client.');
     }
 
     public function test_staff_see_only_their_reminders_and_cannot_set_up(): void
