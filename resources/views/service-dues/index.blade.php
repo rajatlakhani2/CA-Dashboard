@@ -116,7 +116,7 @@ Compliance Schedule
                             <span class="text-slate-400">—</span>
                             @endif
                         </td>
-                        <td class="px-3 py-3 text-sm text-slate-800">{{ $due->clientService?->service?->name ?? '—' }}</td>
+                        <td class="px-3 py-3 text-sm text-slate-800">{{ $due->clientService?->service?->name ?? '—' }}@if(str_starts_with((string) $due->remarks, 'Period: '))<span class="block text-xs text-slate-500">{{ \Illuminate\Support\Str::after($due->remarks, 'Period: ') }}</span>@endif</td>
                         <td class="px-3 py-3 text-sm whitespace-nowrap">
                             <span class="font-medium {{ $due->due_date->isPast() && $due->status !== 'Completed' ? 'text-red-600' : 'text-slate-900' }}">
                                 {{ $due->due_date->format('d M Y') }}

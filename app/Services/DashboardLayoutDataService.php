@@ -117,7 +117,7 @@ class DashboardLayoutDataService
                 }
                 $items->push($this->item('due', $due->id, [
                     'kind' => 'filing',
-                    'title' => ($due->clientService->service->name ?? 'Service').' · '.$due->due_date->format('M Y'),
+                    'title' => ($due->clientService->service->name ?? 'Service').' · '.(str_starts_with((string) $due->remarks, 'Period: ') ? \Illuminate\Support\Str::after($due->remarks, 'Period: ') : $due->due_date->format('M Y')),
                     'client' => $client,
                     'who' => $client->manager?->name,
                     'who_id' => $client->manager_id,

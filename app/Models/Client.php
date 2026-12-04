@@ -64,6 +64,7 @@ class Client extends Model
         'tags',
         'branch_id',
         'office_notes',
+        'compliance_profile',
     ];
 
     protected $casts = [
@@ -71,6 +72,7 @@ class Client extends Model
         'gst_applicable' => 'boolean',
         'auto_reminders' => 'boolean',
         'tags' => 'array',
+        'compliance_profile' => 'array',
         'onboarding_date' => 'date',
         'approved_at' => 'datetime',
     ];

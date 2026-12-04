@@ -186,6 +186,27 @@
 
     <div x-show="tab === 'work'" x-cloak class="space-y-6">
 
+            @if(in_array(auth()->user()?->role, ['partner', 'manager'], true))
+            @php $ccRegs = $client->compliance_profile['registrations'] ?? null; @endphp
+            <div class="flex flex-wrap items-center gap-3 rounded-xl border {{ $ccRegs === null ? 'border-blue-200 bg-blue-50' : 'border-slate-200 bg-white' }} p-4 shadow-sm">
+                <div class="min-w-0 flex-1" style="flex-basis: 240px">
+                    <h3 class="text-base font-semibold text-slate-900">Compliance calendar</h3>
+                    <p class="text-sm text-slate-600">
+                        @if($ccRegs === null)
+                            Tick this client’s registrations (GST, TDS, PF/ESI, ITR, ROC, advance tax) and every due date for the year is created automatically, with WhatsApp data reminders.
+                        @elseif(empty($ccRegs))
+                            No registrations ticked.
+                        @else
+                            {{ collect($ccRegs)->map(fn ($r) => collect(\App\Support\Compliance\ComplianceCatalog::GROUPS)->flatMap(fn ($g) => $g['options'])->get($r))->filter()->map(fn ($l) => \Illuminate\Support\Str::before($l, ' ('))->implode(' · ') }}
+                        @endif
+                    </p>
+                </div>
+                <a href="{{ route('clients.compliance.edit', $client) }}" class="inline-flex min-h-10 items-center rounded-lg {{ $ccRegs === null ? 'bg-blue-600 text-white hover:bg-blue-700' : 'border border-slate-300 text-slate-700 hover:border-slate-400' }} px-4 text-sm font-semibold">
+                    {{ $ccRegs === null ? 'Set up due dates' : 'Edit calendar' }}
+                </a>
+            </div>
+            @endif
+
             @if(auth()->user()?->managesFirmModules() || auth()->user()?->canAccessModule('tasks'))
             @if(isset($documentChecklists) && $documentChecklists->isNotEmpty())
             <div id="document-checklists" class="bg-white shadow sm:rounded-lg overflow-hidden p-4 border border-amber-100">
@@ -258,7 +279,7 @@
                     @forelse($serviceDues as $due)
                     <li class="px-4 py-4 sm:px-6 hover:bg-gray-50 transition duration-150 ease-in-out">
                         <div class="flex items-center justify-between">
-                            <p class="truncate text-sm font-medium text-slate-900">{{ $due->clientService->service->name ?? 'Service' }}</p>
+                            <p class="truncate text-sm font-medium text-slate-900">{{ $due->clientService->service->name ?? 'Service' }}@if(str_starts_with((string) $due->remarks, 'Period: '))<span class="font-normal text-slate-500"> · {{ \Illuminate\Support\Str::after($due->remarks, 'Period: ') }}</span>@endif</p>
                             <div class="ml-2 flex flex-shrink-0 items-center gap-2">
                                 <span class="text-xs text-slate-500">{{ $due->due_date->format('d M') }}</span>
                                 @include('partials.status-badge', ['status' => $due->status])
