@@ -12,10 +12,42 @@ class AiAssistantService
         protected ClientContextBuilder $contextBuilder,
     ) {}
 
+    /**
+     * Which AI to use: the workspace's own key (Settings → Automations → AI writing assistant)
+     * comes first; otherwise the server's .env (OpenAI).
+     *
+     * @return array{provider: string, key: string, model: string, base_url: string}|null
+     */
+    public function connection(): ?array
+    {
+        $key = trim((string) \App\Models\Setting::get('ai_api_key', ''));
+        if ($key !== '') {
+            $provider = \App\Models\Setting::get('ai_provider', 'anthropic') === 'openai' ? 'openai' : 'anthropic';
+            $model = trim((string) \App\Models\Setting::get('ai_model', ''));
+
+            return [
+                'provider' => $provider,
+                'key' => $key,
+                'model' => $model !== '' ? $model : ($provider === 'anthropic' ? 'claude-haiku-5-5' : 'gpt-4o-mini'),
+                'base_url' => $provider === 'anthropic' ? 'https://api.anthropic.com/v1' : rtrim((string) config('ai.openai.base_url', 'https://api.openai.com/v1'), '/'),
+            ];
+        }
+        if (config('ai.enabled') && filled(config('ai.openai.api_key'))) {
+            return ['provider' => 'openai', 'key' => (string) config('ai.openai.api_key'), 'model' => (string) config('ai.openai.model'), 'base_url' => rtrim((string) config('ai.openai.base_url'), '/')];
+        }
+
+        return null;
+    }
+
     public function isEnabled(): bool
     {
-        return (bool) config('ai.enabled')
-            && filled(config('ai.openai.api_key'));
+        return $this->connection() !== null;
+    }
+
+    /** Any short writing job (used for WhatsApp drafts). */
+    public function write(string $systemPrompt, string $userPrompt): array
+    {
+        return $this->complete($systemPrompt, $userPrompt);
     }
 
     /**
@@ -70,38 +102,53 @@ class AiAssistantService
      */
     protected function complete(string $systemPrompt, string $userPrompt): array
     {
-        if (! $this->isEnabled()) {
+        $c = $this->connection();
+        if (! $c) {
             return [
                 'ok' => false,
                 'text' => null,
-                'error' => 'AI assistant is disabled. Set AI_ENABLED=true and OPENAI_API_KEY in .env.',
+                'error' => 'AI is not connected. Add an API key in Settings → Automations → AI writing assistant.',
             ];
         }
 
         try {
-            $response = Http::withToken(config('ai.openai.api_key'))
-                ->timeout(45)
-                ->post(rtrim(config('ai.openai.base_url'), '/') . '/chat/completions', [
-                    'model' => config('ai.openai.model'),
-                    'max_tokens' => config('ai.max_tokens'),
-                    'temperature' => 0.3,
-                    'messages' => [
-                        ['role' => 'system', 'content' => $systemPrompt],
-                        ['role' => 'user', 'content' => $userPrompt],
-                    ],
-                ]);
+            if ($c['provider'] === 'anthropic') {
+                $response = Http::withHeaders(['x-api-key' => $c['key'], 'anthropic-version' => '2023-06-01'])
+                    ->timeout(45)
+                    ->post($c['base_url'].'/messages', [
+                        'model' => $c['model'],
+                        'max_tokens' => max(400, (int) config('ai.max_tokens', 800)),
+                        'temperature' => 0.4,
+                        'system' => $systemPrompt,
+                        'messages' => [['role' => 'user', 'content' => $userPrompt]],
+                    ]);
+                $text = $response->successful() ? trim(collect($response->json('content', []))->where('type', 'text')->pluck('text')->implode('')) : '';
+            } else {
+                $response = Http::withToken($c['key'])
+                    ->timeout(45)
+                    ->post($c['base_url'].'/chat/completions', [
+                        'model' => $c['model'],
+                        'max_tokens' => config('ai.max_tokens'),
+                        'temperature' => 0.4,
+                        'messages' => [
+                            ['role' => 'system', 'content' => $systemPrompt],
+                            ['role' => 'user', 'content' => $userPrompt],
+                        ],
+                    ]);
+                $text = $response->successful() ? trim((string) $response->json('choices.0.message.content', '')) : '';
+            }
 
             if (! $response->successful()) {
-                Log::warning('AI API error', ['body' => $response->body()]);
+                Log::warning('AI API error', ['status' => $response->status(), 'body' => mb_substr($response->body(), 0, 500)]);
 
                 return [
                     'ok' => false,
                     'text' => null,
-                    'error' => 'AI service returned an error. Check API key and quota.',
+                    'error' => in_array($response->status(), [401, 403], true)
+                        ? 'The AI key was refused. Check it in Settings → Automations → AI writing assistant.'
+                        : 'The AI service returned an error ('.$response->status().'). Check the key, model and credit.',
                 ];
             }
-
-            $text = trim($response->json('choices.0.message.content', ''));
 
             return [
                 'ok' => $text !== '',
@@ -109,12 +156,12 @@ class AiAssistantService
                 'error' => $text !== '' ? null : 'Empty response from AI.',
             ];
         } catch (\Throwable $e) {
-            Log::error('AI exception: ' . $e->getMessage());
+            Log::error('AI exception: '.$e->getMessage());
 
             return [
                 'ok' => false,
                 'text' => null,
-                'error' => 'Could not reach AI service.',
+                'error' => 'Could not reach the AI service.',
             ];
         }
     }

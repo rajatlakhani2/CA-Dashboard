@@ -107,6 +107,7 @@
                 <label class="qa-label" for="qa-m-notes">Notes</label>
                 <textarea id="qa-m-notes" class="qa-input qa-textarea" x-model="meeting.notes" rows="2" placeholder="Agenda, documents to carry…"></textarea>
                 <p class="qa-hint">Reminder by phone notification, WhatsApp and email. It also shows on the calendar, home and My Day.</p>
+                <label class="qa-check" x-show="meeting.client_id"><input type="checkbox" x-model="meeting.whatsapp_client"> Send WhatsApp to the client after booking</label>
                 <button type="submit" class="qa-submit" :disabled="saving"><span x-text="saving ? 'Saving…' : 'Book meeting'"></span></button>
             </form>
 
@@ -150,7 +151,7 @@ function cdQuickAdd() {
     const today = () => { const d = new Date(), z = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); };
     const blank = (date) => ({
         task: { title: '', client_id: '', assigned_to: '', due_date: date, priority: 'Auto' },
-        meeting: { client_id: '', title: '', date: date, start_time: '11:00', end_time: '12:00', location: '', remind_minutes: '30', user_id: '', notes: '' },
+        meeting: { client_id: '', title: '', date: date, start_time: '11:00', end_time: '12:00', location: '', remind_minutes: '30', user_id: '', notes: '', whatsapp_client: true },
         reminder: { title: '', due_date: date, notes: '', category: 'Other', amount: 0 },
         leave: { leave_date: date, reason: '', informed_at: today() },
     });
@@ -223,7 +224,11 @@ function cdQuickAdd() {
                     this.done = d.message || 'Saved.';
                     const keepDate = this.date;
                     Object.assign(this, blank(keepDate)); this.task.assigned_to = String(this.me); this.meeting.user_id = String(this.me);
-                    setTimeout(() => { this.close(); this.done = ''; if (document.querySelector('[data-quick-add-refresh]')) window.location.reload(); }, 1100);
+                    if (d.whatsapp) {
+                        setTimeout(() => { this.close(); this.done = ''; window.dispatchEvent(new CustomEvent('cd-wa-compose', { detail: d.whatsapp })); }, 700);
+                    } else {
+                        setTimeout(() => { this.close(); this.done = ''; if (document.querySelector('[data-quick-add-refresh]')) window.location.reload(); }, 1100);
+                    }
                 }
             } catch (e) { this.error = 'Could not save. Check your connection and try again.'; }
             this.saving = false;

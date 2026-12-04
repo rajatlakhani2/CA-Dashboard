@@ -127,6 +127,11 @@
                     <p class="mt-1 text-lg font-bold text-slate-900" x-text="step.list[step.i].client"></p>
                     <p class="text-sm" :class="step.list[step.i].phone ? 'text-slate-600' : 'text-amber-700'" x-text="step.list[step.i].phone ? '+' + step.list[step.i].phone : 'No mobile saved – WhatsApp will ask for the contact'"></p>
                     <textarea x-model="step.text" rows="7" class="mt-3 w-full rounded-xl border border-slate-300 p-3 text-sm"></textarea>
+                    <div class="wac-ai">
+                        <select x-model="tone" class="wac-ai__tone" aria-label="Tone"><option value="polite">Polite</option><option value="firm">Firm</option><option value="friendly">Friendly</option><option value="short">Short</option></select>
+                        <button type="button" class="wac-ai__btn" @click="aiRewrite()" :disabled="aiBusy"><span x-text="aiBusy ? 'Writing…' : '✨ Rewrite with AI'"></span></button>
+                        <span class="text-xs text-slate-500" x-show="aiNote" x-text="aiNote"></span>
+                    </div>
                     <div class="mt-3 flex flex-wrap justify-end gap-2">
                         <button type="button" class="min-h-11 rounded-xl border border-slate-300 px-4 text-sm font-semibold text-slate-700" @click="stepNext()">Skip</button>
                         <button type="button" class="mr-wa-btn min-h-11 px-5" @click="stepSend()">Send &amp; next →</button>
@@ -148,7 +153,17 @@
 function cdMonthly() {
     return {
         lang: 'en',
-        step: { open: false, list: [], i: 0, text: '' },
+        step: { open: false, list: [], i: 0, text: '' }, tone: 'polite', aiBusy: false, aiNote: '',
+        async aiRewrite() {
+            this.aiBusy = true; this.aiNote = '';
+            try {
+                const res = await fetch(@js(route('ai.draft')), { method: 'POST', headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content, 'Accept': 'application/json', 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ purpose: 'rewrite', text: this.step.text, tone: this.tone, lang: this.lang }) });
+                const j = await res.json();
+                if (j.ok && j.text) { this.step.text = j.text; this.aiNote = 'Written by AI – check before sending.'; } else this.aiNote = j.error || j.message || 'AI could not write this.';
+            } catch (e) { this.aiNote = 'AI could not be reached.'; }
+            this.aiBusy = false;
+        },
         init() { try { this.lang = localStorage.getItem('cd_wa_lang') === 'gu' ? 'gu' : 'en'; } catch (e) {} },
         setLang(v) { this.lang = v; try { localStorage.setItem('cd_wa_lang', v); } catch (e) {} if (this.step.open) this.loadStep(); },
         link(row, text) { return 'https://wa.me/' + (row.phone || '') + '?text=' + encodeURIComponent(text); },
@@ -166,7 +181,7 @@ function cdMonthly() {
         send(row, text = null) { window.open(this.link(row, text ?? row[this.lang]), '_blank', 'noopener'); this.mark(row); },
         undo(row) { this.mark(row, true); },
         stepper(rows) { this.step = { open: true, list: rows.filter(x => !x.sent), i: 0, text: '' }; this.loadStep(); },
-        loadStep() { const r = this.step.list[this.step.i]; this.step.text = r ? r[this.lang] : ''; },
+        loadStep() { const r = this.step.list[this.step.i]; this.step.text = r ? r[this.lang] : ''; this.aiNote = ''; },
         stepSend() { const r = this.step.list[this.step.i]; if (r) this.send(r, this.step.text); this.stepNext(); },
         stepNext() { this.step.i++; this.loadStep(); },
     };

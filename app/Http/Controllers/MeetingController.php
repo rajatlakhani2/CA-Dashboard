@@ -16,7 +16,7 @@ class MeetingController extends Controller
         $user = $request->user();
         $show = $request->query('show') === 'past' ? 'past' : 'upcoming';
 
-        $query = Meeting::visibleTo($user)->with(['client:id,name', 'user:id,name']);
+        $query = Meeting::visibleTo($user)->with(['client:id,name,primary_contact_name,primary_contact_phone', 'user:id,name']);
         if ($show === 'past') {
             $meetings = $query->where(fn ($q) => $q->where('starts_at', '<', now()->startOfDay())->orWhere('status', '!=', Meeting::STATUS_SCHEDULED))
                 ->orderByDesc('starts_at')->paginate(30)->withQueryString();
@@ -34,7 +34,8 @@ class MeetingController extends Controller
         $meeting = Meeting::create($data + ['created_by' => $request->user()->id, 'status' => Meeting::STATUS_SCHEDULED]);
 
         if ($request->expectsJson()) {
-            return response()->json(['ok' => true, 'message' => 'Meeting booked for '.$meeting->starts_at->format('D, j M · g:i A').'.', 'id' => $meeting->id]);
+            return response()->json(['ok' => true, 'message' => 'Meeting booked for '.$meeting->starts_at->format('D, j M · g:i A').'.', 'id' => $meeting->id,
+                'whatsapp' => $request->boolean('whatsapp_client') && $meeting->client_id ? $meeting->load('client')->whatsappPayload() : null]);
         }
 
         return redirect()->route('meetings.index')->with('success', 'Meeting booked.');
@@ -72,6 +73,15 @@ class MeetingController extends Controller
         $msg = ['done' => 'Meeting marked as done.', 'cancelled' => 'Meeting cancelled.', 'scheduled' => 'Meeting restored.'][$status];
 
         return $request->expectsJson() ? response()->json(['ok' => true, 'message' => $msg]) : back()->with('success', $msg);
+    }
+
+    /** Called when WhatsApp to the client is opened for this meeting. */
+    public function clientWhatsapp(Request $request, Meeting $meeting)
+    {
+        abort_unless($meeting->canBeManagedBy($request->user()), 403);
+        $meeting->update(['client_whatsapp_at' => now()]);
+
+        return response()->json(['ok' => true, 'sent' => $meeting->client_whatsapp_at->format('j M, g:i A')]);
     }
 
     public function destroy(Request $request, Meeting $meeting)

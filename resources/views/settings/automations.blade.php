@@ -117,6 +117,31 @@
             @endif
         </section>
 
+        {{-- AI writing assistant --}}
+        <section class="rounded-2xl border border-violet-200 bg-violet-50/50 p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-lg font-bold text-slate-900">✨ AI writing assistant</h2>
+                @if($aiConnected ?? false)<span class="rounded-full bg-emerald-600 px-2.5 py-0.5 text-xs font-bold text-white">Connected</span>@endif
+            </div>
+            <p class="mt-1 text-sm text-slate-600">Drafts and rewrites WhatsApp messages (monthly reminders, meeting reminders) in English or ગુજરાતી, in the tone you pick. You always check the message before it is sent.</p>
+            <div class="mt-3 grid gap-3 text-sm text-slate-700 sm:grid-cols-3">
+                <label class="flex flex-col gap-1">AI service
+                    <select name="ai_provider" class="min-h-10 rounded-lg border border-slate-300 bg-white px-2">
+                        <option value="anthropic" @selected(($settings['ai_provider'] ?? 'anthropic') !== 'openai')>Claude (Anthropic)</option>
+                        <option value="openai" @selected(($settings['ai_provider'] ?? '') === 'openai')>OpenAI (ChatGPT)</option>
+                    </select>
+                </label>
+                <label class="flex flex-col gap-1">API key
+                    <input type="password" name="ai_api_key" value="" autocomplete="new-password" placeholder="{{ filled($settings['ai_api_key'] ?? '') ? '•••••••• saved – type to replace' : 'paste your key' }}" class="min-h-10 rounded-lg border border-slate-300 bg-white px-3">
+                    @if(filled($settings['ai_api_key'] ?? ''))<span class="flex items-center gap-1.5 text-xs text-slate-600"><input type="checkbox" name="ai_api_key_remove" value="1"> Remove saved key</span>@endif
+                </label>
+                <label class="flex flex-col gap-1">Model <span class="text-xs text-slate-500">(optional)</span>
+                    <input type="text" name="ai_model" value="{{ old('ai_model', $settings['ai_model'] ?? '') }}" autocomplete="off" placeholder="claude-haiku-5-5 / gpt-4o-mini" class="min-h-10 rounded-lg border border-slate-300 bg-white px-3">
+                </label>
+            </div>
+            <p class="mt-2 text-xs text-slate-500">Get a key from console.anthropic.com (Claude) or platform.openai.com (OpenAI). Without a key, “Draft with AI” still offers ready templates in four tones.</p>
+        </section>
+
         {{-- Morning brief --}}
         <section class="rounded-2xl border border-slate-200 bg-white p-5" x-data="{ on: {{ $settings['auto_morning_brief'] === '1' ? 'true' : 'false' }} }">
             <div class="flex flex-wrap items-start justify-between gap-3">

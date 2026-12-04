@@ -603,7 +603,7 @@ class DashboardLayoutDataService
             ->get(['id', 'client_service_id', 'due_date', 'status']);
 
         $meetings = \App\Models\Meeting::visibleTo($user)
-            ->with('client:id,name')
+            ->with('client:id,name,primary_contact_name,primary_contact_phone')
             ->where('status', '!=', \App\Models\Meeting::STATUS_CANCELLED)
             ->whereBetween('starts_at', [$start->copy()->startOfDay(), $end->copy()->endOfDay()])
             ->orderBy('starts_at')
@@ -625,6 +625,9 @@ class DashboardLayoutDataService
                         'client' => $m->client?->name,
                         'done' => $m->status === \App\Models\Meeting::STATUS_DONE,
                         'url' => route('meetings.edit', $m),
+                        'status_url' => route('meetings.status', $m),
+                        'wa' => $m->client_id ? $m->whatsappPayload() : null,
+                        'wa_sent' => (bool) $m->client_whatsapp_at,
                     ])->values()->all(),
                 'items' => $onDay->groupBy(fn ($x) => $x->clientService->service->name ?? 'Other')
                     ->map(fn ($g, $name) => [

@@ -714,3 +714,17 @@ html.qa-open { overflow: hidden; }
   .ib-ico--sm { margin-top: 2px; }
   .ib-meta { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; margin-top: 3px; }
 }
+/* WhatsApp compose + AI */
+.wac-ai { margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.wac-ai__tone { min-height: 36px; border-radius: 10px; border: 1px solid #cbd5e1; padding: 0 8px; font-size: .8rem; background: #fff; }
+.wac-ai__btn { min-height: 36px; padding: 0 14px; border-radius: 10px; border: 0; font-size: .82rem; font-weight: 700; color: #fff; cursor: pointer; background: linear-gradient(135deg, #7c3aed, #2563eb); box-shadow: 0 4px 12px -4px rgba(124, 58, 237, .55); }
+.wac-ai__btn:disabled { opacity: .6; cursor: wait; }
+.mt-acts { display: flex; gap: 6px; margin-top: 6px; }
+.mt-act { min-height: 30px; padding: 0 10px; border-radius: 8px; font-size: .75rem; font-weight: 700; border: 1px solid #e2e8f0; background: #fff; color: #334155; cursor: pointer; }
+.mt-act--done:hover { border-color: #16a34a; color: #15803d; background: #f0fdf4; }
+.mt-act--wa { border-color: #bbf7d0; color: #15803d; } .mt-act--wa:hover { background: #f0fdf4; }
+.mt-act.is-sent { background: #dcfce7; border-color: #86efac; }
+[data-theme="dark"] .mt-act { background: transparent; border-color: rgba(148, 163, 184, .3); color: #e2e8f0; }
+.qa-check { display: flex; align-items: center; gap: 8px; font-size: .85rem; color: #334155; margin: 2px 0 4px; }
+.qa-check input { width: 18px; height: 18px; accent-color: #16a34a; }
+[data-theme="dark"] .qa-check { color: #cbd5e1; }
