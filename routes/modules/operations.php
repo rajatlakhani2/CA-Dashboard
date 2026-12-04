@@ -31,6 +31,7 @@ Route::middleware('role:partner,manager')->group(function () {
 Route::middleware('module:settings')->group(function () {
     Route::get('/settings/automations', [\App\Http\Controllers\AutomationController::class, 'index'])->name('settings.automations');
     Route::put('/settings/automations', [\App\Http\Controllers\AutomationController::class, 'update'])->name('settings.automations.update');
+    Route::post('/settings/automations/check', [\App\Http\Controllers\AutomationController::class, 'checkConnections'])->middleware('throttle:10,1')->name('settings.automations.check');
     Route::post('/settings/automations/test-digest', [\App\Http\Controllers\AutomationController::class, 'testDigest'])->name('settings.automations.test-digest');
     Route::post('/settings/automations/test-brief', [\App\Http\Controllers\AutomationController::class, 'testBrief'])->name('settings.automations.test-brief');
     Route::get('/settings', [\App\Http\Controllers\SettingsController::class, 'index'])->name('settings.index');

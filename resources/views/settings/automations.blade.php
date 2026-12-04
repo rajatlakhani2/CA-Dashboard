@@ -61,6 +61,33 @@
             @error('whatsapp_only_to')<p class="mt-2 text-sm text-red-700">{{ $message }}</p>@enderror
         </section>
 
+        {{-- Live connection check --}}
+        <section class="rounded-2xl border border-slate-200 bg-white p-5" x-data="{ busy: false, checks: null, err: '',
+            async run() { this.busy = true; this.err = '';
+                try { const r = await fetch(@js(route('settings.automations.check')), { method: 'POST', headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content, 'Accept': 'application/json' } });
+                      const j = await r.json(); this.checks = j.checks || null; if (!j.checks) this.err = j.message || 'Check failed.'; }
+                catch (e) { this.err = 'Check failed. Try again.'; }
+                this.busy = false; } }">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900">Check connections</h2>
+                    <p class="text-sm text-slate-600">Tests WhatsApp and AI writing live, right now. Save your changes first.</p>
+                </div>
+                <button type="button" class="min-h-11 rounded-xl bg-slate-900 px-5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60" @click="run()" :disabled="busy" x-text="busy ? 'Checking…' : 'Check now'">Check now</button>
+            </div>
+            <p class="mt-2 text-sm text-red-700" x-show="err" x-text="err"></p>
+            <ul class="mt-3 divide-y divide-slate-100" x-show="checks" x-cloak>
+                <template x-for="c in checks || []" :key="c.name">
+                    <li class="flex items-start gap-3 py-2.5 text-sm">
+                        <span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-bold"
+                              :class="c.ok === true ? 'bg-emerald-100 text-emerald-700' : (c.ok === false ? 'bg-red-100 text-red-700' : 'bg-slate-100 text-slate-500')"
+                              x-text="c.ok === true ? '✓' : (c.ok === false ? '✗' : '–')"></span>
+                        <span class="min-w-0"><span class="block font-semibold text-slate-900" x-text="c.name"></span><span class="block text-slate-600" x-text="c.detail"></span></span>
+                    </li>
+                </template>
+            </ul>
+        </section>
+
         {{-- Your number + daily summary --}}
         <section class="rounded-2xl border-2 border-indigo-300 bg-indigo-50/60 p-5" x-data="{ on: {{ $settings['auto_daily_digest'] === '1' ? 'true' : 'false' }} }">
             <div class="flex flex-wrap items-start justify-between gap-3">
