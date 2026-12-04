@@ -46,3 +46,18 @@ Route::resource('tds', \App\Http\Controllers\TdsController::class)
     ->only(['index', 'store', 'update', 'destroy'])
     ->parameters(['tds' => 'tdsEntry'])
     ->middleware(['role:partner,manager', 'module:tds']);
+
+// Monthly WhatsApp reminders to clients (fixed day each month)
+Route::middleware('role:partner,manager,staff')->group(function () {
+    Route::get('monthly-reminders', [\App\Http\Controllers\MonthlyReminderController::class, 'index'])->name('monthly-reminders.index');
+    Route::post('monthly-reminders/runs/{run}/sent', [\App\Http\Controllers\MonthlyReminderController::class, 'markSent'])->name('monthly-reminders.sent');
+});
+Route::middleware('role:partner,manager')->group(function () {
+    Route::get('monthly-reminders/create', [\App\Http\Controllers\MonthlyReminderController::class, 'create'])->name('monthly-reminders.create');
+    Route::post('monthly-reminders', [\App\Http\Controllers\MonthlyReminderController::class, 'store'])->name('monthly-reminders.store');
+    Route::get('monthly-reminders/{monthlyReminder}/edit', [\App\Http\Controllers\MonthlyReminderController::class, 'edit'])->name('monthly-reminders.edit');
+    Route::put('monthly-reminders/{monthlyReminder}', [\App\Http\Controllers\MonthlyReminderController::class, 'update'])->name('monthly-reminders.update');
+    Route::patch('monthly-reminders/{monthlyReminder}/toggle', [\App\Http\Controllers\MonthlyReminderController::class, 'toggle'])->name('monthly-reminders.toggle');
+    Route::post('monthly-reminders/{monthlyReminder}/generate', [\App\Http\Controllers\MonthlyReminderController::class, 'generateNow'])->name('monthly-reminders.generate');
+    Route::delete('monthly-reminders/{monthlyReminder}', [\App\Http\Controllers\MonthlyReminderController::class, 'destroy'])->name('monthly-reminders.destroy');
+});

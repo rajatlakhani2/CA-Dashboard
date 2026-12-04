@@ -574,3 +574,11 @@ html.qa-open { overflow: hidden; }
 /* keep the demo "Take a tour" pill clear of the + button */
 .demo-tour-fab { right: 96px !important; }
 @media (max-width: 1023px) { .demo-tour-fab { right: 82px !important; } }
+/* Monthly reminders: WhatsApp button */
+.mr-wa-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 10px; border: 0; background: #16a34a; color: #fff; font-size: .875rem; font-weight: 700; cursor: pointer; box-shadow: 0 4px 10px -4px rgba(22, 163, 74, .6); }
+.mr-wa-btn:hover { background: #15803d; }
+.mr-grow { flex: 1 1 240px; min-width: 0; }
+.mr-step { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(15, 23, 42, .55); }
+.mr-step__box { width: 100%; max-width: 520px; max-height: calc(100dvh - 24px); overflow-y: auto; border-radius: 18px; background: #fff; padding: 20px; box-shadow: 0 24px 60px -12px rgba(15, 23, 42, .45); }
+[data-theme="dark"] .mr-step__box { background: var(--cd-surface, #0f172a); }
+@media (max-width: 640px) { .mr-step { align-items: flex-end; padding: 0; } .mr-step__box { max-width: none; border-radius: 18px 18px 0 0; } }

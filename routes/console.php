@@ -14,6 +14,7 @@ Schedule::command('backup:run')
     ->when(fn () => \App\Models\Setting::get('auto_backup_enabled', '1') === '1');
 Schedule::call(fn () => \App\Models\Task::refreshAutoPriorities())->name('tasks:refresh-priorities')->dailyAt('00:05')->withoutOverlapping();
 Schedule::call(fn () => app(\App\Services\Meetings\MeetingReminderService::class)->sendDue())->name('meetings:remind')->everyMinute()->withoutOverlapping();
+Schedule::call(fn () => app(\App\Services\Reminders\RecurringReminderService::class)->generateDue())->name('monthly-reminders:generate')->hourlyAt(3)->withoutOverlapping();
 Schedule::command('anomaly:scan')->dailyAt('06:30');
 Schedule::command('compliance:score-risk')->dailyAt('06:45');
 Schedule::command('services:generate-dues')->daily();
