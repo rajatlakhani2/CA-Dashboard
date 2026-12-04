@@ -7,7 +7,7 @@
     {{-- Toolbar: title row + search / filter / sort --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
-            <h2 class="text-xl font-bold text-gray-900">Tasks</h2>
+            <h2 class="sr-only">Tasks</h2>
             @if(request('due') === 'overdue')
             <span class="inline-flex items-center rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-bold text-rose-800">Overdue only</span>
             @elseif(request('due') === 'due_today')

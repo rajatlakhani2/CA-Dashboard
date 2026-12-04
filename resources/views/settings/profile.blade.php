@@ -115,15 +115,35 @@
                         <h3 class="text-lg font-semibold text-gray-900">Look &amp; feel</h3>
                         <p class="mt-1 text-sm text-gray-500">Theme density and font size for your account.</p>
                     </div>
-                    <div class="grid grid-cols-6 gap-6">
-                        <div class="col-span-6 sm:col-span-4">
-                            <label for="theme" class="block text-sm font-medium text-gray-700">Dashboard theme</label>
-                            <select id="theme" name="theme" class="mt-1 block w-full bg-white border border-gray-300 rounded-md shadow-sm sm:text-sm">
-                                <option value="modern" {{ $user->theme == 'modern' ? 'selected' : '' }}>Modern</option>
-                                <option value="executive" {{ $user->theme == 'executive' ? 'selected' : '' }}>Executive</option>
-                                <option value="dense" {{ $user->theme == 'dense' ? 'selected' : '' }}>Dense</option>
-                            </select>
+                    @php $myTheme = old('theme', $user->theme ?: 'firm'); $firmTheme = \App\Support\UiTheme::firmDefault(); @endphp
+                    <fieldset>
+                        <legend class="text-sm font-semibold text-gray-900">Layout theme</legend>
+                        <p class="mt-0.5 text-xs text-gray-500">Only you see your choice. Saved with the Save button below.</p>
+                        <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                            <label class="th-card">
+                                <input type="radio" name="theme" value="firm" @checked($myTheme === 'firm')>
+                                <span class="th-card__swatch">@foreach(\App\Support\UiTheme::THEMES[$firmTheme][3] as $c)<i style="background: {{ $c }}"></i>@endforeach</span>
+                                <span class="th-card__name">Firm default</span>
+                                <span class="th-card__desc">Now {{ \App\Support\UiTheme::THEMES[$firmTheme][0] }} · {{ \App\Support\UiTheme::THEMES[$firmTheme][1] }}</span>
+                            </label>
+                            @foreach(\App\Support\UiTheme::THEMES as $key => [$letter, $name, $desc, $sw])
+                            <label class="th-card">
+                                <input type="radio" name="theme" value="{{ $key }}" @checked($myTheme === $key)>
+                                <span class="th-card__swatch">@foreach($sw as $c)<i style="background: {{ $c }}"></i>@endforeach</span>
+                                <span class="th-card__name">{{ $letter }} · {{ $name }}</span>
+                                <span class="th-card__desc">{{ $desc }}</span>
+                            </label>
+                            @endforeach
                         </div>
+                        @if($user->role === 'partner')
+                        <label class="mt-3 flex flex-wrap items-center gap-2 text-sm text-gray-700">Firm default theme (for everyone who picks “Firm default”)
+                            <select name="ui_theme_default" class="min-h-10 rounded-lg border border-gray-300 bg-white px-2">
+                                @foreach(\App\Support\UiTheme::THEMES as $key => [$letter, $name])<option value="{{ $key }}" @selected($firmTheme === $key)>{{ $letter }} · {{ $name }}</option>@endforeach
+                            </select>
+                        </label>
+                        @endif
+                    </fieldset>
+                    <div class="grid grid-cols-6 gap-6">
                         <div class="col-span-6 sm:col-span-4">
                             <label for="font_scale" class="block text-sm font-medium text-gray-700">
                                 Font size: <span x-text="scale + '%'"></span>

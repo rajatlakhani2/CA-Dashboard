@@ -57,7 +57,8 @@ class SettingsController extends Controller
                     ->where(fn ($q) => $q->where('organization_id', $user->organization_id))
                     ->ignore($user->id),
             ],
-            'theme' => 'required|in:modern,executive,dense',
+            'theme' => 'required|in:firm,modern,executive,dense',
+            'ui_theme_default' => 'nullable|in:modern,executive,dense',
             'dashboard_layout' => ['nullable', 'string', Rule::in(DashboardLayout::availableKeys())],
             'timezone' => ['nullable', 'string', 'max:64', Rule::in(timezone_identifiers_list())],
             'current_password' => 'nullable|required_with:new_password|current_password',
@@ -68,6 +69,9 @@ class SettingsController extends Controller
         $user->name = $profileData['name'];
         $user->email = $profileData['email'];
         $user->theme = $profileData['theme'];
+        if (filled($profileData['ui_theme_default'] ?? null) && $user->role === 'partner') {
+            \App\Models\Setting::set('ui_theme_default', $profileData['ui_theme_default']);
+        }
         if ($request->has('dashboard_layout')) {
             $user->dashboard_layout = $profileData['dashboard_layout'] ?: null;
         }
