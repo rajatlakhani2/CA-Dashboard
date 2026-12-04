@@ -172,7 +172,7 @@
     <link rel="stylesheet" href="/css/cadash-ui.css?v={{ @filemtime(public_path('css/cadash-ui.css')) ?: 1 }}">
 </head>
 
-<body class="h-full theme-{{ auth()->user()?->theme ?? 'modern' }} workspace-{{ $workspaceType ?? \App\Support\WorkspaceProfile::current() }}">
+<body class="h-full theme-{{ \App\Support\UiTheme::forUser(auth()->user()) }} workspace-{{ $workspaceType ?? \App\Support\WorkspaceProfile::current() }}">
     <div class="min-h-full bg-bg-body text-text-main" x-data>
         <div id="sidebar-overlay" class="fixed inset-0 z-40 bg-slate-900/50 lg:hidden" onclick="closeMobileSidebar()" aria-hidden="true"></div>
 

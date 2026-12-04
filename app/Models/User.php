@@ -32,6 +32,9 @@ class User extends Authenticatable
      *
      * @var list<string>
      */
+    /** New people follow the firm's layout theme until they pick their own. */
+    protected $attributes = ['theme' => 'firm'];
+
     protected $fillable = [
         'name',
         'email',

@@ -1,9 +1,11 @@
 @extends('layouts.app')
 
+@section('header', 'Leaves')
+
 @section('content')
 <div class="container mx-auto px-4 py-6">
     <div class="flex justify-between items-center mb-6">
-        <h1 class="text-2xl font-bold text-gray-800 dark:text-gray-100">Leave Management</h1>
+        <p class="text-sm text-gray-600">Leave reports and how many days each person has taken.</p>
         <a href="{{ route('leaves.create') }}" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition">
             Add Leave Report
         </a>
