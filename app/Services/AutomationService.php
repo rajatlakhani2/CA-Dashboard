@@ -380,8 +380,8 @@ class AutomationService
             foreach ($rows->take(8) as $r) {
                 $lines[] = '• '.$r;
             }
-            if ($total > 8) {
-                $lines[] = '…and '.($total - 8).' more';
+            if ($rows->count() > 8) {
+                $lines[] = "…and ".($rows->count() - 8).' more';
             }
         };
 
@@ -390,6 +390,12 @@ class AutomationService
             ->where('status', \App\Models\Meeting::STATUS_SCHEDULED)->whereDate('starts_at', $d)->orderBy('starts_at')->get();
         $section('Meetings today', $meetings->map(fn ($m) => $m->starts_at->format('g:i A').' – '.$m->title
             .($me && $m->user_id !== $me->id && $m->user ? ' ('.$m->user->name.')' : '')));
+
+        // Monthly client WhatsApp reminders still to send this month
+        $toSend = \App\Models\RecurringReminderRun::query()->with('reminder:id,title')->whereNull('wa_sent_at')
+            ->where('period', $today->format('Y-m'))->get()->groupBy('recurring_reminder_id');
+        $section('Client WhatsApp reminders to send', $toSend->map(fn ($g) => ($g->first()->reminder->title ?? 'Reminder').' – '.$g->count().' client'.($g->count() === 1 ? '' : 's'))->values(),
+            $toSend->sum(fn ($g) => $g->count()));
 
         // Tasks: overdue, due today, high priority
         $open = Task::query()->with(['client:id,name', 'assignee:id,name'])->whereNotIn('status', Task::TERMINAL_STATUSES);

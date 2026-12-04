@@ -22,6 +22,7 @@ class PushNotificationService
         'due_tomorrow' => 'Morning reminder of what is due tomorrow',
         'payment_received' => 'A client payment is recorded (partners and managers)',
         'meeting_reminder' => 'Before a client meeting I attend',
+        'monthly_reminder' => 'Monthly client reminders are ready to send',
     ];
 
     private ?array $credentials = null;
