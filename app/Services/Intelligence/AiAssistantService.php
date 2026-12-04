@@ -22,15 +22,16 @@ class AiAssistantService
     {
         $key = trim((string) \App\Models\Setting::get('ai_api_key', ''));
         if ($key !== '') {
-            $provider = \App\Models\Setting::get('ai_provider', 'anthropic') === 'openai' ? 'openai' : 'anthropic';
+            $chosen = (string) \App\Models\Setting::get('ai_provider', 'gemini');
             $model = trim((string) \App\Models\Setting::get('ai_model', ''));
+            // Google Gemini (free key from aistudio.google.com) speaks the OpenAI format.
+            [$provider, $defaultModel, $base] = match ($chosen) {
+                'anthropic' => ['anthropic', 'claude-haiku-5-5', 'https://api.anthropic.com/v1'],
+                'openai' => ['openai', 'gpt-4o-mini', rtrim((string) config('ai.openai.base_url', 'https://api.openai.com/v1'), '/')],
+                default => ['openai', 'gemini-2.5-flash', 'https://generativelanguage.googleapis.com/v1beta/openai'],
+            };
 
-            return [
-                'provider' => $provider,
-                'key' => $key,
-                'model' => $model !== '' ? $model : ($provider === 'anthropic' ? 'claude-haiku-5-5' : 'gpt-4o-mini'),
-                'base_url' => $provider === 'anthropic' ? 'https://api.anthropic.com/v1' : rtrim((string) config('ai.openai.base_url', 'https://api.openai.com/v1'), '/'),
-            ];
+            return ['provider' => $provider, 'key' => $key, 'model' => $model !== '' ? $model : $defaultModel, 'base_url' => $base];
         }
         if (config('ai.enabled') && filled(config('ai.openai.api_key'))) {
             return ['provider' => 'openai', 'key' => (string) config('ai.openai.api_key'), 'model' => (string) config('ai.openai.model'), 'base_url' => rtrim((string) config('ai.openai.base_url'), '/')];

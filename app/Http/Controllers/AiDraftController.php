@@ -32,7 +32,9 @@ class AiDraftController extends Controller
             'text' => ['nullable', 'string', 'max:3000'],
             'meeting_id' => ['nullable', 'integer'],
             'note' => ['nullable', 'string', 'max:300'],
+            'prompt_only' => ['nullable', 'boolean'],
         ]);
+        $promptOnly = (bool) ($data['prompt_only'] ?? false);
         $tone = self::TONES[$data['tone'] ?? 'polite'];
         $lang = ($data['lang'] ?? 'en') === 'gu' ? 'Gujarati (Gujarati script)' : 'English (Indian business English)';
         $firm = AutomationSettings::firmName();
@@ -41,6 +43,15 @@ class AiDraftController extends Controller
             .'never invent amounts, dates, penalties or legal claims that were not given, and sign off with the firm name. '
             .'Reply with the message only, no explanation.';
         $extra = filled($data['note'] ?? null) ? "\nExtra instruction from the CA: ".$data['note'] : '';
+
+        if ($data['purpose'] === 'template' && $promptOnly) {
+            $title = $data['title'] ?? 'monthly data';
+            $period = ($data['quarterly'] ?? false) ? '{prev_quarter}' : '{prev_month}';
+
+            return response()->json(['ok' => true, 'prompt' => $rules.' Write a reusable template and keep these placeholders exactly as written, with the curly braces: {client} = contact name, '
+                .$period.' = period, {due_date} = deadline, {firm} = firm name. Purpose: monthly reminder asking the client to send "'.$title.'" for '.$period.' by {due_date}. Tone: '.$tone.'.'.$extra
+                ."\n\nReply in exactly this format and nothing else:\nENGLISH:\n<the English message>\n\nGUJARATI:\n<the same message in Gujarati script>"]);
+        }
 
         if ($data['purpose'] === 'template') {
             $title = $data['title'] ?? 'monthly data';
@@ -65,14 +76,18 @@ class AiDraftController extends Controller
         if ($data['purpose'] === 'meeting') {
             $m = Meeting::query()->with('client')->findOrFail($data['meeting_id'] ?? 0);
             abort_unless($m->canBeManagedBy($request->user()), 403);
-            $res = $ai->write($rules, "Write a meeting reminder in {$lang}, tone {$tone}. Contact name: ".($m->client?->primary_contact_name ?: $m->client?->name)
+            [$sys, $usr] = [$rules, "Write a meeting reminder in {$lang}, tone {$tone}. Contact name: ".($m->client?->primary_contact_name ?: $m->client?->name)
                 .". Meeting: {$m->title}. When: ".$m->starts_at->format('l, j M Y, g:i A').($m->ends_at ? ' to '.$m->ends_at->format('g:i A') : '')
-                .($m->location ? ". Where: {$m->location}" : '').'. Ask them to confirm.'.$extra);
+                .($m->location ? ". Where: {$m->location}" : '').'. Ask them to confirm.'.$extra];
         } else {
             abort_if(blank($data['text'] ?? null), 422, 'Nothing to rewrite.');
-            $res = $ai->write($rules.' Rewrite the given message. Keep every fact, name, date, period and link exactly; improve wording only.',
-                "Rewrite in {$lang}, tone {$tone}:\n\n".$data['text'].$extra);
+            [$sys, $usr] = [$rules.' Rewrite the given message. Keep every fact, name, date, period and link exactly; improve wording only.',
+                "Rewrite in {$lang}, tone {$tone}:\n\n".$data['text'].$extra];
         }
+        if ($promptOnly) {
+            return response()->json(['ok' => true, 'prompt' => $sys."\n\n".$usr]);
+        }
+        $res = $ai->write($sys, $usr);
 
         return $res['ok']
             ? response()->json(['ok' => true, 'text' => $res['text']])

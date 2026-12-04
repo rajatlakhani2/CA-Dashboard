@@ -94,6 +94,25 @@ class MeetingWhatsappAiTest extends TestCase
             && str_contains($req['messages'][0]['content'], 'Tax planning'));
     }
 
+    public function test_free_chatgpt_prompt_and_free_gemini_key(): void
+    {
+        $p = $this->actingAs($this->partner)->postJson(route('ai.draft'), ['purpose' => 'template', 'title' => 'GST data', 'prompt_only' => true])->assertOk()->json('prompt');
+        $this->assertStringContainsString('ENGLISH:', $p);
+        $this->assertStringContainsString('GUJARATI:', $p);
+        $this->assertStringContainsString('{due_date}', $p);
+        $m = $this->meeting();
+        $p = $this->actingAs($this->partner)->postJson(route('ai.draft'), ['purpose' => 'meeting', 'meeting_id' => $m->id, 'prompt_only' => true])->json('prompt');
+        $this->assertStringContainsString('Tax planning', $p);
+
+        Setting::set('ai_provider', 'gemini');
+        Setting::set('ai_api_key', 'AIza-free');
+        Http::fake(['generativelanguage.googleapis.com/*' => Http::response(['choices' => [['message' => ['content' => 'Dear Mehul, see you at 3 PM. – AI Firm']]]])]);
+        $this->actingAs($this->partner)->postJson(route('ai.draft'), ['purpose' => 'rewrite', 'text' => 'meeting at 3'])->assertOk()->assertJson(['ok' => true]);
+        Http::assertSent(fn ($r) => $r->url() === 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions'
+            && $r->hasHeader('Authorization', 'Bearer AIza-free') && $r['model'] === 'gemini-2.5-flash');
+        $this->actingAs($this->partner)->get(route('settings.automations'))->assertSee('Google Gemini – free key')->assertSee('Free ChatGPT');
+    }
+
     public function test_ai_key_is_saved_but_never_shown_back(): void
     {
         $this->actingAs($this->partner)->put(route('settings.automations.update'), [

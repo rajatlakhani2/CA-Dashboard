@@ -71,7 +71,7 @@ class AutomationController extends Controller
             'whatsapp_limit' => ['nullable', 'boolean'],
             'whatsapp_only_to' => ['nullable', 'string', 'max:200'],
             'meeting_whatsapp_to' => ['nullable', 'string', 'max:20'],
-            'ai_provider' => ['nullable', 'in:anthropic,openai'],
+            'ai_provider' => ['nullable', 'in:gemini,anthropic,openai'],
             'ai_api_key' => ['nullable', 'string', 'max:300'],
             'ai_model' => ['nullable', 'string', 'max:80', 'regex:/^[A-Za-z0-9._:-]+$/'],
             'greenapi_url' => ['nullable', 'url', 'max:120', 'regex:/^https:\/\/[a-z0-9.-]+$/i'],

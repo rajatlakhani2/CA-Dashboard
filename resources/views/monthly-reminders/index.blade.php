@@ -130,7 +130,9 @@
                     <div class="wac-ai">
                         <select x-model="tone" class="wac-ai__tone" aria-label="Tone"><option value="polite">Polite</option><option value="firm">Firm</option><option value="friendly">Friendly</option><option value="short">Short</option></select>
                         <button type="button" class="wac-ai__btn" @click="aiRewrite()" :disabled="aiBusy"><span x-text="aiBusy ? 'Writing…' : '✨ Rewrite with AI'"></span></button>
-                        <span class="text-xs text-slate-500" x-show="aiNote" x-text="aiNote"></span>
+                        <button type="button" class="wac-free" @click="freeGpt()">Free ChatGPT ↗</button>
+                        <button type="button" class="wac-paste" x-show="gptOpened" @click="pasteGpt()">Paste reply</button>
+                        <span class="w-full text-xs text-slate-500" x-show="aiNote" x-text="aiNote"></span>
                     </div>
                     <div class="mt-3 flex flex-wrap justify-end gap-2">
                         <button type="button" class="min-h-11 rounded-xl border border-slate-300 px-4 text-sm font-semibold text-slate-700" @click="stepNext()">Skip</button>
@@ -153,7 +155,15 @@
 function cdMonthly() {
     return {
         lang: 'en',
-        step: { open: false, list: [], i: 0, text: '' }, tone: 'polite', aiBusy: false, aiNote: '',
+        step: { open: false, list: [], i: 0, text: '' }, tone: 'polite', aiBusy: false, aiNote: '', gptOpened: false,
+        async freeGpt() {
+            this.gptOpened = await cdFreeChatGpt({ purpose: 'rewrite', text: this.step.text, tone: this.tone, lang: this.lang });
+            this.aiNote = this.gptOpened ? 'ChatGPT opened in a new tab. Copy its reply and press “Paste reply”.' : 'Could not open ChatGPT.';
+        },
+        async pasteGpt() {
+            const t = await cdPasteReply();
+            if (t) { this.step.text = t; this.aiNote = 'Pasted from ChatGPT – check before sending.'; } else this.aiNote = 'Clipboard not allowed – click in the box and paste.';
+        },
         async aiRewrite() {
             this.aiBusy = true; this.aiNote = '';
             try {
@@ -181,7 +191,7 @@ function cdMonthly() {
         send(row, text = null) { window.open(this.link(row, text ?? row[this.lang]), '_blank', 'noopener'); this.mark(row); },
         undo(row) { this.mark(row, true); },
         stepper(rows) { this.step = { open: true, list: rows.filter(x => !x.sent), i: 0, text: '' }; this.loadStep(); },
-        loadStep() { const r = this.step.list[this.step.i]; this.step.text = r ? r[this.lang] : ''; this.aiNote = ''; },
+        loadStep() { const r = this.step.list[this.step.i]; this.step.text = r ? r[this.lang] : ''; this.aiNote = ''; this.gptOpened = false; },
         stepSend() { const r = this.step.list[this.step.i]; if (r) this.send(r, this.step.text); this.stepNext(); },
         stepNext() { this.step.i++; this.loadStep(); },
     };

@@ -25,7 +25,7 @@ class AutomationSettings
         'auto_weekly_summary_hour' => '8',
         'whatsapp_only_to' => '',
         'meeting_whatsapp_to' => '',
-        'ai_provider' => 'anthropic',
+        'ai_provider' => 'gemini',
         'ai_api_key' => '',
         'ai_model' => '',
         'greenapi_url' => '',

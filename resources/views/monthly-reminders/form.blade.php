@@ -98,6 +98,8 @@
                     <option value="polite">Polite</option><option value="firm">Firm</option><option value="friendly">Friendly</option><option value="short">Short</option>
                 </select>
                 <button type="button" class="wac-ai__btn" @click="aiDraft()" :disabled="aiBusy"><span x-text="aiBusy ? 'Writing…' : '✨ Draft with AI'"></span></button>
+                <button type="button" class="wac-free" @click="freeGpt()">Free ChatGPT ↗</button>
+                <button type="button" class="wac-paste" x-show="gptOpened" @click="pasteGpt()">Paste reply</button>
             </div>
         </div>
         <p class="mt-1 text-xs font-medium text-violet-700" x-show="aiNote" x-text="aiNote" x-cloak></p>
@@ -129,7 +131,25 @@
 <script>
 function cdReminderForm(clients, picked, services) {
     return {
-        clients, picked, services, q: '', svc: '', tone: 'polite', aiBusy: false, aiNote: '',
+        clients, picked, services, q: '', svc: '', tone: 'polite', aiBusy: false, aiNote: '', gptOpened: false,
+        gptBody() {
+            const f = this.$root;
+            const months = [...f.querySelectorAll('[name="months[]"]:checked')].length;
+            return { purpose: 'template', title: f.querySelector('[name=title]').value.trim(), tone: this.tone, due_day: f.querySelector('[name=due_day]').value || null, quarterly: months > 0 && months <= 4 };
+        },
+        async freeGpt() {
+            const b = this.gptBody();
+            if (!b.title) { this.aiNote = 'Type what the reminder is for first.'; return; }
+            this.gptOpened = await cdFreeChatGpt(b);
+            this.aiNote = this.gptOpened ? 'ChatGPT opened in a new tab. Copy its whole reply, come back and press “Paste reply”.' : 'Could not open ChatGPT.';
+        },
+        async pasteGpt() {
+            const t = await cdPasteReply();
+            if (!t) { this.aiNote = 'Clipboard not allowed here – paste the English part into the English box and the Gujarati part into the ગુજરાતી box.'; return; }
+            const r = cdSplitReply(t);
+            this.$refs.en.value = r.en; if (r.gu) this.$refs.gu.value = r.gu;
+            this.aiNote = 'Pasted from ChatGPT – check the {client}, {due_date} words are still there, then save.';
+        },
         async aiDraft() {
             const f = this.$root;
             const title = f.querySelector('[name=title]').value.trim();
