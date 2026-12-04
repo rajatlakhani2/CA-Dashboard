@@ -728,3 +728,7 @@ html.qa-open { overflow: hidden; }
 .qa-check { display: flex; align-items: center; gap: 8px; font-size: .85rem; color: #334155; margin: 2px 0 4px; }
 .qa-check input { width: 18px; height: 18px; accent-color: #16a34a; }
 [data-theme="dark"] .qa-check { color: #cbd5e1; }
+.wac-free { min-height: 36px; padding: 0 12px; border-radius: 10px; border: 1.5px solid #10a37f; background: #fff; color: #0d7a5f; font-size: .82rem; font-weight: 700; cursor: pointer; }
+.wac-free:hover { background: #ecfdf5; }
+.wac-paste { min-height: 36px; padding: 0 12px; border-radius: 10px; border: 0; background: #0f172a; color: #fff; font-size: .82rem; font-weight: 700; cursor: pointer; }
+[data-theme="dark"] .wac-free { background: transparent; color: #34d399; border-color: #34d399; }
