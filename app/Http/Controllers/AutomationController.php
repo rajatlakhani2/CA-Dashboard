@@ -130,6 +130,14 @@ class AutomationController extends Controller
         return redirect()->route('settings.automations')->with('success', 'Automation settings saved.');
     }
 
+    /** Live check of WhatsApp and AI connections (JSON). */
+    public function checkConnections(Request $request, \App\Services\ConnectionCheck $check)
+    {
+        $this->authorize('updateFirm', Setting::class);
+
+        return response()->json(['checks' => $check->run($request->user()->organization_id)]);
+    }
+
     /** Send today's daily summary right now to "your number" and email (to check it arrives). */
     public function testDigest(Request $request, AutomationService $automation)
     {

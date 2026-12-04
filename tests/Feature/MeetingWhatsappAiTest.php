@@ -113,6 +113,26 @@ class MeetingWhatsappAiTest extends TestCase
         $this->actingAs($this->partner)->get(route('settings.automations'))->assertSee('Google Gemini – free key')->assertSee('Free ChatGPT');
     }
 
+    public function test_check_connections_reports_each_service(): void
+    {
+        $this->partner->forceFill(['mobile' => '8655235466'])->save();
+        Setting::set('meeting_whatsapp_to', '918655235466');
+        Setting::set('greenapi_instance', '7103111');
+        Setting::set('greenapi_token', 'tok');
+        Setting::set('ai_provider', 'gemini');
+        Setting::set('ai_api_key', 'AIza-x');
+        Http::fake([
+            'api.green-api.com/*' => Http::response(['stateInstance' => 'notAuthorized']),
+            'generativelanguage.googleapis.com/*' => Http::response(['choices' => [['message' => ['content' => 'OK']]]]),
+        ]);
+        $checks = collect($this->actingAs($this->partner)->postJson(route('settings.automations.check'))->assertOk()->json('checks'))->keyBy('name');
+        $this->assertTrue($checks['Your WhatsApp number']['ok']);
+        $this->assertFalse($checks['WhatsApp to your number (GREEN-API)']['ok']);
+        $this->assertStringContainsString('Scan the QR code', $checks['WhatsApp to your number (GREEN-API)']['detail']);
+        $this->assertNull($checks['WhatsApp to staff & clients (Meta API)']['ok']);
+        $this->assertTrue($checks['AI writing (✨ Draft with AI)']['ok']);
+    }
+
     public function test_ai_key_is_saved_but_never_shown_back(): void
     {
         $this->actingAs($this->partner)->put(route('settings.automations.update'), [
