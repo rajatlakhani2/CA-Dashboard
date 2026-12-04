@@ -113,7 +113,7 @@ class DashboardLayoutsTest extends TestCase
         $this->actingAs($this->partner)->get(route('dashboard'))
             ->assertOk()
             ->assertSee('data-dashboard-layout="inbox"', false)
-            ->assertSee('Today’s action inbox')
+            ->assertSee('Today’s action inbox')->assertSee('ib-check', false)
             ->assertSee('GSTR-3B')
             ->assertSee('Partner Only Traders')
             ->assertDontSee('INV-T-1')       // home shows work only: no invoices or payments

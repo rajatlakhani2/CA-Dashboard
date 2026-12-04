@@ -36,69 +36,48 @@
         @switch($section)
         @case('kpis')
             <div class="xl:col-span-3 min-w-0" data-dash-section="kpis">
-    <section aria-label="Key numbers" class="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-        @foreach($kpis as $k)
-        <div class="rounded-2xl border border-slate-200 bg-white px-5 py-4">
-            <p class="text-sm font-medium text-slate-600">{{ $k['label'] }}</p>
-            <p class="mt-1 text-2xl font-bold tracking-tight sm:text-3xl {{ $k['tone'] === 'red' ? 'text-red-700' : 'text-slate-900' }}">{{ $k['value'] }}</p>
-            <p class="text-sm text-slate-600">{{ $k['sub'] }}</p>
-        </div>
+    @php
+        $tToday = \Illuminate\Support\Carbon::now('Asia/Kolkata')->toDateString();
+        $tOver = $items->where('urgency', 'over')->count();
+        $tDay = $items->where('date', $tToday)->count();
+        $tWeek = $items->filter(fn ($i) => $i['date'] && $i['date'] > $tToday)->count();
+        $tFilings = $items->where('kind', 'filing')->count();
+        $tiles = [
+            ['over', $tOver, 'Overdue', $tOver ? 'Clear these first' : 'Nothing late', 'ib-tile--red'],
+            ['today', $tDay, 'Due today', $tDay ? 'Finish before you leave' : 'Free day', 'ib-tile--amber'],
+            ['week', $tWeek, 'Next 7 days', 'Plan ahead', 'ib-tile--blue'],
+            ['filing', $tFilings, 'Filings due', 'Returns & payments this week', 'ib-tile--green'],
+        ];
+    @endphp
+    <section aria-label="Key numbers" class="ib-tiles">
+        @foreach($tiles as [$key, $n, $label, $hint, $cls])
+        <button type="button" class="ib-tile {{ $cls }}" onclick="window.dispatchEvent(new CustomEvent('ib-focus', { detail: '{{ $key }}' }))" @disabled($n === 0)>
+            <span class="ib-tile__n">{{ $n }}</span>
+            <span class="ib-tile__label">{{ $label }}</span>
+            <span class="ib-tile__hint">{{ $hint }}</span>
+        </button>
         @endforeach
     </section>
             </div>
             @break
         @case('inbox')
             <div class="xl:col-span-2 min-w-0" data-dash-section="inbox">
-        <div class="h-full min-w-0 rounded-2xl border border-slate-200 bg-white" x-data="{ tab: 'all' }">
-            <div class="flex flex-wrap items-baseline justify-between gap-2 px-5 pt-5">
-                <h2 class="text-lg font-bold text-slate-900">Today’s action inbox</h2>
-                <span class="text-sm text-slate-600">Overdue first, then by due date</span>
-            </div>
-            <div role="tablist" aria-label="Item type" class="flex flex-wrap gap-1.5 border-b border-slate-200 px-5 py-3">
-                <button type="button" role="tab" @click="tab='all'" :aria-selected="tab==='all'" :class="tab==='all' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-300'" class="min-h-9 rounded-lg border px-3 text-sm font-medium">All <span class="ml-1 opacity-80">{{ $items->count() }}</span></button>
-                @foreach($kindMeta as $k => [$label])
-                @if(($tabCounts[$k] ?? 0) > 0)
-                <button type="button" role="tab" @click="tab='{{ $k }}'" :aria-selected="tab==='{{ $k }}'" :class="tab==='{{ $k }}' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-300'" class="min-h-9 rounded-lg border px-3 text-sm font-medium">{{ $label }} <span class="ml-1 opacity-80">{{ $tabCounts[$k] }}</span></button>
-                @endif
-                @endforeach
-            </div>
-
-            @if($items->isEmpty())
-            <div class="px-5 py-12 text-center">
-                <p class="text-base font-semibold text-slate-900">All clear</p>
-                <p class="mt-1 text-sm text-slate-600">Nothing overdue or due in the next 7 days for this view.</p>
-            </div>
-            @else
-            <ul class="max-h-[640px] divide-y divide-slate-100 overflow-y-auto">
-                @foreach($items as $item)
-                <li data-dash-item x-show="tab==='all' || tab==='{{ $item['kind'] }}'" class="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3">
-                    <span class="w-24 shrink-0 rounded-md py-1 text-center text-xs font-semibold {{ $kindMeta[$item['kind']][1] }}">{{ $kindMeta[$item['kind']][0] }}</span>
-                    <div class="min-w-0 flex-[1_1_240px]">
-                        <a href="{{ $item['open_url'] }}" class="block truncate text-[15px] font-semibold text-slate-900 hover:text-indigo-700">{{ $item['title'] }}</a>
-                        <p class="truncate text-sm text-slate-600">{{ $item['client_name'] }}@if($item['who']) · {{ $item['who'] }}@endif</p>
-                    </div>
-                    <span class="whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold {{ $urgencyCls[$item['urgency']] }}">{{ $item['due_text'] }}</span>
-                    @include('dashboard.layouts._actions', ['item' => $item])
-                </li>
-                @endforeach
-            </ul>
-            @endif
-        </div>
+                @include('dashboard.layouts._inbox-list', ['items' => $items])
             </div>
             @break
         @case('calendar')
             <div class=" min-w-0" data-dash-section="calendar">
-        <div class="h-full min-w-0 rounded-2xl border border-slate-200 bg-white p-5"
+        <div class="ib-card ib-card--pad h-full min-w-0"
              x-data="{ sel: {{ collect($calendar['days'])->firstWhere('is_today', true)['day'] ?? 1 }}, days: @js($calendar['days']) }">
             <div class="flex items-center justify-between gap-2">
-                <h2 class="text-lg font-bold text-slate-900">Compliance calendar</h2>
+                <h2 class="ib-title">Compliance calendar</h2>
                 <div class="flex items-center gap-1 text-sm">
                     <a href="{{ request()->fullUrlWithQuery(['month' => $calendar['prev']]) }}" class="rounded-md px-2 py-1 text-slate-700 hover:bg-slate-100" aria-label="Previous month">‹</a>
                     <span class="font-medium text-slate-700">{{ $calendar['label'] }}</span>
                     <a href="{{ request()->fullUrlWithQuery(['month' => $calendar['next']]) }}" class="rounded-md px-2 py-1 text-slate-700 hover:bg-slate-100" aria-label="Next month">›</a>
                 </div>
             </div>
-            <p class="mb-3 mt-1 text-xs text-slate-600">Darker = more filings due. Click a day to see it or add a task, meeting, reminder or leave.</p>
+            <p class="mb-3 mt-1 text-xs text-slate-500">Tap a day to see what’s due or add something.</p>
             <div class="mb-1 grid grid-cols-7 gap-1 text-center text-xs text-slate-600">
                 @foreach(['Sun','Mon','Tue','Wed','Thu','Fri','Sat'] as $d)<span>{{ $d }}</span>@endforeach
             </div>
@@ -107,11 +86,11 @@
                 @foreach($calendar['days'] as $d)
                 @php
                     $n = $d['count'];
-                    $cls = $n === 0 ? 'bg-slate-50 text-slate-600' : ($n <= 5 ? 'bg-blue-100 text-blue-950' : ($n <= 15 ? 'bg-blue-300 text-slate-950' : ($n <= 30 ? 'bg-blue-600 text-white' : 'bg-blue-900 text-white')));
+                    $cls = $n === 0 ? 'cal-d0' : ($n <= 5 ? 'cal-d1' : ($n <= 15 ? 'cal-d2' : 'cal-d3'));
                 @endphp
                 <button type="button" @click="sel={{ $d['day'] }}"
-                    :class="sel==={{ $d['day'] }} ? 'ring-2 ring-amber-500 ring-offset-1' : ''"
-                    class="relative flex min-h-12 flex-col items-center justify-center rounded-lg {{ $cls }} {{ $d['is_today'] ? 'outline outline-2 outline-dashed outline-slate-900' : '' }}"
+                    :class="sel==={{ $d['day'] }} && 'is-sel'"
+                    class="cal-day {{ $cls }} {{ $d['is_today'] ? 'is-today' : '' }}"
                     aria-label="{{ $d['day'] }} {{ $calendar['label'] }}: {{ $n }} filings due">
                     <span class="text-[13px] font-semibold">{{ $d['day'] }}</span>
                     @if($n)<span class="text-xs">{{ $n }}</span>@endif

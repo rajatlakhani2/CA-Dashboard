@@ -85,6 +85,13 @@
             const tab = document.querySelector('[data-tab-count="' + col.dataset.dropCol + '"]');
             if (tab) tab.textContent = n;
         });
+        // Action inbox: group counts; hide a group once it is empty.
+        document.querySelectorAll('.ib-group').forEach(g => {
+            const n = g.querySelectorAll('[data-dash-item]').length;
+            const c = g.querySelector('.ib-count');
+            if (c) c.textContent = n;
+            g.hidden = n === 0;
+        });
         // Phone age groups inside the Overdue column.
         document.querySelectorAll('[data-group-count]').forEach(el => {
             const group = el.closest('[x-data]');
