@@ -167,7 +167,7 @@ class MonthlyReminderController extends Controller
     /** @return array{0: array, 1: array<int>} */
     private function validated(Request $request): array
     {
-        $orgUsers = User::query()->pluck('id')->all();
+        $orgUsers = User::query()->where('organization_id', $request->user()->organization_id)->pluck('id')->all();
         $data = $request->validate([
             'title' => ['required', 'string', 'max:150'],
             'send_day' => ['required', 'integer', 'between:1,31'],
@@ -201,7 +201,7 @@ class MonthlyReminderController extends Controller
             'clients' => $clients,
             'services' => $services,
             'selected' => old('client_ids', $r->exists ? $r->clients()->pluck('clients.id')->all() : []),
-            'team' => User::query()->where('role', '!=', 'article')->orderBy('name')->get(['id', 'name']),
+            'team' => User::query()->where('organization_id', auth()->user()->organization_id)->where('role', '!=', 'article')->orderBy('name')->get(['id', 'name']),
         ];
     }
 }

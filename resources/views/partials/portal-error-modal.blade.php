@@ -2,7 +2,7 @@
     $portalErrorPayload = $portalError ?? ($portal_error ?? null) ?? session('portal_error');
     if (! $portalErrorPayload && isset($errors) && $errors->any()) {
         $portalErrorPayload = app(\App\Support\PortalErrorPresenter::class)
-            ->fromMessageBag($errors, request());
+            ->fromMessageBag($errors instanceof \Illuminate\Support\ViewErrorBag ? $errors->getBag('default') : $errors, request());
     }
     $portalErrorAutoOpen = ($autoOpen ?? false) || filled($portalErrorPayload);
 @endphp

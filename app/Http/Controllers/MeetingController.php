@@ -84,7 +84,7 @@ class MeetingController extends Controller
 
     private function attendees(User $user)
     {
-        $q = User::query()->orderBy('name');
+        $q = User::query()->where('organization_id', $user->organization_id)->orderBy('name');
 
         return $user->managesFirmModules() ? $q : $q->whereKey($user->id);
     }
