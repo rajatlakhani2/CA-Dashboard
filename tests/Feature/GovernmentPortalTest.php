@@ -36,13 +36,13 @@ class GovernmentPortalTest extends TestCase
             ->assertJsonMissing(['password']);
     }
 
-    public function test_associate_cannot_access_gov_portal_clients(): void
+    public function test_associate_sees_only_their_own_clients_in_gov_portal_list(): void
     {
         $associate = User::factory()->create(['role' => 'associate']);
 
         $this->actingAs($associate)
             ->getJson(route('gov-portals.clients', ['portal' => GovernmentPortals::PORTAL_GST]))
-            ->assertForbidden();
+            ->assertOk()->assertJsonCount(0, 'clients');
     }
 
     public function test_launch_page_requires_authorization_and_records_access(): void

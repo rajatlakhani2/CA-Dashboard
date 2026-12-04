@@ -10,7 +10,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
 
 class ClientCredential extends Model
 {
-    use HasFactory, LogsActivity;
+    use \App\Models\Concerns\BelongsToOrganization, HasFactory, LogsActivity;
 
     public const CATEGORY_GST = 'GST';
 
@@ -28,6 +28,12 @@ class ClientCredential extends Model
 
     public const CATEGORY_ESIC = 'ESIC';
 
+    public const CATEGORY_ICAI = 'ICAI';
+
+    public const CATEGORY_DSC = 'DSC token';
+
+    public const CATEGORY_EMAIL = 'Email';
+
     public const CATEGORY_OTHER = 'Other';
 
     public const CATEGORIES = [
@@ -39,8 +45,16 @@ class ClientCredential extends Model
         self::CATEGORY_BANK,
         self::CATEGORY_PF,
         self::CATEGORY_ESIC,
+        self::CATEGORY_ICAI,
+        self::CATEGORY_DSC,
+        self::CATEGORY_EMAIL,
         self::CATEGORY_OTHER,
     ];
+
+    public function isFirmLogin(): bool
+    {
+        return $this->client_id === null;
+    }
 
     public const AUDIT_REVEALED_PASSWORD = 'revealed_password';
 

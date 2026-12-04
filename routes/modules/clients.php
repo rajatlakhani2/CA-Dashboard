@@ -89,3 +89,18 @@ Route::middleware('module:credentials')->group(function () {
 Route::patch('clients/{client}/auto-reminders', [\App\Http\Controllers\AutomationController::class, 'toggleClient'])
     ->middleware('module:clients')
     ->name('clients.auto-reminders');
+
+// Checklists & notes: standard document lists sent to clients and ticked off
+Route::middleware('role:partner,manager,staff')->group(function () {
+    Route::get('checklists', [\App\Http\Controllers\DocListController::class, 'index'])->name('doc-lists.index');
+    Route::get('checklists/new', [\App\Http\Controllers\DocListController::class, 'create'])->name('doc-lists.create');
+    Route::post('checklists', [\App\Http\Controllers\DocListController::class, 'store'])->name('doc-lists.store');
+    Route::get('checklists/{docList}', [\App\Http\Controllers\DocListController::class, 'show'])->name('doc-lists.show');
+    Route::get('checklists/{docList}/edit', [\App\Http\Controllers\DocListController::class, 'edit'])->name('doc-lists.edit');
+    Route::put('checklists/{docList}', [\App\Http\Controllers\DocListController::class, 'update'])->name('doc-lists.update');
+    Route::delete('checklists/{docList}', [\App\Http\Controllers\DocListController::class, 'destroy'])->name('doc-lists.destroy');
+    Route::post('checklists/{docList}/assign', [\App\Http\Controllers\DocListController::class, 'assign'])->name('doc-lists.assign');
+    Route::post('client-checklists/{clientDocList}/toggle', [\App\Http\Controllers\DocListController::class, 'toggle'])->name('client-doc-lists.toggle');
+    Route::post('client-checklists/{clientDocList}/sent', [\App\Http\Controllers\DocListController::class, 'sent'])->name('client-doc-lists.sent');
+    Route::delete('client-checklists/{clientDocList}', [\App\Http\Controllers\DocListController::class, 'remove'])->name('client-doc-lists.remove');
+});
