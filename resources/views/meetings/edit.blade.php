@@ -3,7 +3,7 @@
 @section('header', 'Edit meeting')
 
 @section('content')
-<div class="mx-auto max-w-2xl">
+<div class="mx-auto max-w-2xl" x-data>
     @if ($errors->any())
     <div class="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">@foreach ($errors->all() as $e)<div>{{ $e }}</div>@endforeach</div>
     @endif
@@ -54,6 +54,18 @@
     </form>
 
     <div class="mt-4 flex flex-wrap gap-2">
+        @if($meeting->status === 'scheduled')
+        <form method="POST" action="{{ route('meetings.status', $meeting) }}">@csrf @method('PATCH')<input type="hidden" name="status" value="done">
+            <button class="min-h-10 rounded-lg bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-700">✓ Mark as done</button></form>
+        @if($meeting->client_id)
+        <button type="button" class="min-h-10 rounded-lg border border-green-300 bg-white px-4 text-sm font-semibold text-green-800 hover:bg-green-50"
+            @click="window.dispatchEvent(new CustomEvent('cd-wa-compose', { detail: @js($meeting->loadMissing('client')->whatsappPayload()) }))">
+            {{ $meeting->client_whatsapp_at ? '✓ Client reminded '.$meeting->client_whatsapp_at->format('j M').' · send again' : 'WhatsApp client' }}</button>
+        @endif
+        @elseif($meeting->status === 'done')
+        <form method="POST" action="{{ route('meetings.status', $meeting) }}">@csrf @method('PATCH')<input type="hidden" name="status" value="scheduled">
+            <button class="min-h-10 rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700">Undo done</button></form>
+        @endif
         @if($meeting->status !== 'cancelled')
         <form method="POST" action="{{ route('meetings.status', $meeting) }}" onsubmit="return confirm('Cancel this meeting?')">@csrf @method('PATCH')<input type="hidden" name="status" value="cancelled">
             <button class="min-h-10 rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700">Cancel meeting</button></form>

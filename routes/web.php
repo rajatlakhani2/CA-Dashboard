@@ -53,6 +53,8 @@ Route::middleware([
     Route::put('/meetings/{meeting}', [\App\Http\Controllers\MeetingController::class, 'update'])->name('meetings.update');
     Route::patch('/meetings/{meeting}/status', [\App\Http\Controllers\MeetingController::class, 'setStatus'])->name('meetings.status');
     Route::delete('/meetings/{meeting}', [\App\Http\Controllers\MeetingController::class, 'destroy'])->name('meetings.destroy');
+    Route::post('/meetings/{meeting}/client-whatsapp', [\App\Http\Controllers\MeetingController::class, 'clientWhatsapp'])->name('meetings.client-whatsapp');
+    Route::post('/ai/draft', [\App\Http\Controllers\AiDraftController::class, 'draft'])->middleware('throttle:30,1')->name('ai.draft');
 
     // Android app: push-notification token for this phone.
     Route::post('/app/devices', [\App\Http\Controllers\AppDeviceController::class, 'store'])->name('app.devices.store');

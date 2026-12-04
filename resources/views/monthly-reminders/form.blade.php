@@ -91,14 +91,23 @@
     </section>
 
     <section class="rounded-2xl border border-slate-200 bg-white p-5">
-        <h2 class="text-base font-bold text-slate-900">WhatsApp message</h2>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-base font-bold text-slate-900">WhatsApp message</h2>
+            <div class="wac-ai" style="margin-top:0">
+                <select x-model="tone" class="wac-ai__tone" aria-label="Tone">
+                    <option value="polite">Polite</option><option value="firm">Firm</option><option value="friendly">Friendly</option><option value="short">Short</option>
+                </select>
+                <button type="button" class="wac-ai__btn" @click="aiDraft()" :disabled="aiBusy"><span x-text="aiBusy ? 'Writing…' : '✨ Draft with AI'"></span></button>
+            </div>
+        </div>
+        <p class="mt-1 text-xs font-medium text-violet-700" x-show="aiNote" x-text="aiNote" x-cloak></p>
         <p class="mt-1 text-xs text-slate-500">You can use: <code>{client}</code> contact name, <code>{title}</code>, <code>{month}</code> this month, <code>{prev_month}</code> last month, <code>{prev_quarter}</code> last quarter, <code>{due_date}</code> deadline, <code>{firm}</code> your firm name. You choose English or ગુજરાતી when sending.</p>
         <div class="mt-3 grid gap-4 md:grid-cols-2">
             <label class="block text-sm font-semibold text-slate-800">English
-                <textarea name="message_en" rows="8" required class="mt-1 block w-full rounded-xl border border-slate-300 p-3 text-sm font-normal">{{ old('message_en', $reminder->message_en) }}</textarea>
+                <textarea name="message_en" x-ref="en" rows="8" required class="mt-1 block w-full rounded-xl border border-slate-300 p-3 text-sm font-normal">{{ old('message_en', $reminder->message_en) }}</textarea>
             </label>
             <label class="block text-sm font-semibold text-slate-800">ગુજરાતી
-                <textarea name="message_gu" rows="8" class="mt-1 block w-full rounded-xl border border-slate-300 p-3 text-sm font-normal">{{ old('message_gu', $reminder->message_gu) }}</textarea>
+                <textarea name="message_gu" x-ref="gu" rows="8" class="mt-1 block w-full rounded-xl border border-slate-300 p-3 text-sm font-normal">{{ old('message_gu', $reminder->message_gu) }}</textarea>
             </label>
         </div>
     </section>
@@ -120,7 +129,22 @@
 <script>
 function cdReminderForm(clients, picked, services) {
     return {
-        clients, picked, services, q: '', svc: '',
+        clients, picked, services, q: '', svc: '', tone: 'polite', aiBusy: false, aiNote: '',
+        async aiDraft() {
+            const f = this.$root;
+            const title = f.querySelector('[name=title]').value.trim();
+            if (!title) { this.aiNote = 'Type what the reminder is for first.'; return; }
+            const months = [...f.querySelectorAll('[name="months[]"]:checked')].length;
+            this.aiBusy = true; this.aiNote = '';
+            try {
+                const res = await fetch(@js(route('ai.draft')), { method: 'POST', headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content, 'Accept': 'application/json', 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ purpose: 'template', title, tone: this.tone, due_day: f.querySelector('[name=due_day]').value || null, quarterly: months > 0 && months <= 4 }) });
+                const j = await res.json();
+                if (j.ok) { this.$refs.en.value = j.en; if (j.gu) this.$refs.gu.value = j.gu; this.aiNote = j.notice || 'Written by AI – check and edit before saving.'; }
+                else this.aiNote = j.error || j.message || 'AI could not write this.';
+            } catch (e) { this.aiNote = 'AI could not be reached.'; }
+            this.aiBusy = false;
+        },
         shown() { const q = this.q.trim().toLowerCase(); return q ? this.clients.filter(c => c.name.toLowerCase().includes(q)) : this.clients; },
         flip(id) { this.picked = this.picked.includes(id) ? this.picked.filter(x => x !== id) : [...this.picked, id]; },
         all(on) { const ids = this.shown().map(c => c.id); this.picked = on ? [...new Set([...this.picked, ...ids])] : this.picked.filter(x => !ids.includes(x)); },

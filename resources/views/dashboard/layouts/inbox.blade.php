@@ -112,13 +112,17 @@
                     </template>
                 </div>
                 <template x-for="m in (days.find(d => d.day === sel)?.meetings || [])" :key="m.url">
-                    <a :href="m.url" class="flex items-center justify-between gap-3 border-b border-slate-100 py-2 text-sm hover:bg-slate-50">
-                        <span class="flex min-w-0 items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2 border-b border-slate-100 py-2 text-sm">
+                        <a :href="m.url" class="flex min-w-0 flex-1 items-center gap-2 hover:underline">
                             <span class="cal-meet-chip">Meeting</span>
                             <span class="truncate text-slate-900" :class="m.done && 'line-through text-slate-500'" x-text="m.title"></span>
-                        </span>
+                        </a>
                         <span class="whitespace-nowrap font-medium text-slate-700" x-text="m.time"></span>
-                    </a>
+                        <span class="flex gap-1" x-show="!m.done">
+                            <button type="button" class="mt-act mt-act--done" @click="cdMeetingDone(m.status_url, () => m.done = true)">✓ Done</button>
+                            <button type="button" class="mt-act mt-act--wa" x-show="m.wa" :class="m.wa_sent && 'is-sent'" @click="window.dispatchEvent(new CustomEvent('cd-wa-compose', { detail: m.wa }))" @cd-wa-sent.window="if (m.wa && $event.detail.url === m.wa.mark_url) m.wa_sent = true" x-text="m.wa_sent ? '✓ Reminded' : 'WhatsApp'"></button>
+                        </span>
+                    </div>
                 </template>
                 <template x-for="it in (days.find(d => d.day === sel)?.items || [])" :key="it.name">
                     <div class="flex justify-between gap-3 border-b border-slate-100 py-2 text-sm">

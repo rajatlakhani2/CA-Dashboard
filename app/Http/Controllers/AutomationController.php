@@ -26,6 +26,7 @@ class AutomationController extends Controller
 
         return view('settings.automations', [
             'settings' => AutomationSettings::all(),
+            'aiConnected' => filled(\App\Models\Setting::get('ai_api_key')),
             'personalWhatsappReady' => \App\Services\WhatsApp\PersonalWhatsApp::connected($user->organization_id),
             'meetingWhatsappTo' => \App\Services\Meetings\MeetingReminderService::whatsappNumberFor($user->organization_id),
             'whatsappReady' => filled(config('services.whatsapp.token')) && filled(config('services.whatsapp.phone_number_id'))
@@ -70,6 +71,9 @@ class AutomationController extends Controller
             'whatsapp_limit' => ['nullable', 'boolean'],
             'whatsapp_only_to' => ['nullable', 'string', 'max:200'],
             'meeting_whatsapp_to' => ['nullable', 'string', 'max:20'],
+            'ai_provider' => ['nullable', 'in:anthropic,openai'],
+            'ai_api_key' => ['nullable', 'string', 'max:300'],
+            'ai_model' => ['nullable', 'string', 'max:80', 'regex:/^[A-Za-z0-9._:-]+$/'],
             'greenapi_url' => ['nullable', 'url', 'max:120', 'regex:/^https:\/\/[a-z0-9.-]+$/i'],
             'greenapi_instance' => ['nullable', 'string', 'max:20', 'regex:/^\d+$/'],
             'greenapi_token' => ['nullable', 'string', 'max:80', 'regex:/^[A-Za-z0-9]+$/'],
@@ -83,7 +87,13 @@ class AutomationController extends Controller
         foreach (['auto_daily_digest', 'auto_morning_brief', 'auto_payment_reminders', 'auto_document_requests', 'auto_weekly_summary'] as $flag) {
             $data[$flag] = $request->boolean($flag) ? '1' : '0';
         }
-        foreach (['greenapi_url', 'greenapi_instance', 'greenapi_token'] as $k) {
+        if ($request->boolean('ai_api_key_remove')) {
+            $data['ai_api_key'] = '';
+        } elseif (blank($data['ai_api_key'] ?? null)) {
+            unset($data['ai_api_key']);
+            $request->request->remove('ai_api_key'); // blank = keep the saved key
+        }
+        foreach (['greenapi_url', 'greenapi_instance', 'greenapi_token', 'ai_provider', 'ai_model'] as $k) {
             if ($request->has($k)) {
                 $data[$k] = trim((string) ($data[$k] ?? ''));
             } else {

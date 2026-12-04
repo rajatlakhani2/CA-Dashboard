@@ -48,7 +48,13 @@
                 <div class="flex shrink-0 flex-wrap gap-2">
                     @if($m->status === 'scheduled')
                     <form method="POST" action="{{ route('meetings.status', $m) }}">@csrf @method('PATCH')<input type="hidden" name="status" value="done">
-                        <button class="min-h-9 rounded-lg border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-700 hover:border-slate-400">Done</button></form>
+                        <button class="min-h-9 rounded-lg border border-emerald-300 bg-emerald-50 px-3 text-sm font-semibold text-emerald-800 hover:bg-emerald-100">✓ Mark as done</button></form>
+                    @endif
+                    @if($m->client_id && $m->status === 'scheduled')
+                    <span x-data="{ sent: {{ $m->client_whatsapp_at ? 'true' : 'false' }} }" @cd-wa-sent.window="if ($event.detail.url === @js(route('meetings.client-whatsapp', $m))) sent = true" class="contents">
+                        <button type="button" class="min-h-9 rounded-lg border px-3 text-sm font-semibold" :class="sent ? 'border-emerald-300 bg-emerald-50 text-emerald-800' : 'border-green-300 bg-white text-green-800 hover:bg-green-50'"
+                            @click="window.dispatchEvent(new CustomEvent('cd-wa-compose', { detail: @js($m->whatsappPayload()) }))" x-text="sent ? '✓ Client reminded' : 'WhatsApp client'">WhatsApp client</button>
+                    </span>
                     @endif
                     <a href="{{ route('meetings.edit', $m) }}" class="inline-flex min-h-9 items-center rounded-lg border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-700 hover:border-slate-400">Edit</a>
                 </div>

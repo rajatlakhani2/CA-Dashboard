@@ -458,6 +458,7 @@
     @include('partials.search-modal')
     @include('partials.dashboard-help-chat')
     @include('partials.quick-add')
+    @include('partials.wa-compose')
     @include('partials.demo-tour-play')
     @include('partials.demo-tour-overlay')
     @include('partials.portal-error-modal')
