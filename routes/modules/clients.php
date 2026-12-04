@@ -38,6 +38,10 @@ Route::patch('clients/{client}/client-services/{clientService}/documents/{requir
 
 Route::post('clients/{client}/worksheets', [\App\Http\Controllers\ClientWorksheetController::class, 'store'])->name('clients.worksheets.store');
 Route::delete('clients/{client}/worksheets/{worksheet}', [\App\Http\Controllers\ClientWorksheetController::class, 'destroy'])->name('clients.worksheets.destroy');
+Route::middleware('role:partner,manager')->group(function () {
+    Route::get('clients/{client}/compliance', [\App\Http\Controllers\ClientComplianceController::class, 'edit'])->name('clients.compliance.edit');
+    Route::put('clients/{client}/compliance', [\App\Http\Controllers\ClientComplianceController::class, 'update'])->name('clients.compliance.update');
+});
 Route::resource('clients', \App\Http\Controllers\ClientController::class);
 });
 

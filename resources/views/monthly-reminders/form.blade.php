@@ -35,6 +35,14 @@
                 </select>
                 <span class="mt-1 block text-xs font-normal text-slate-500">If it is earlier than the reminder day, it means next month.</span>
             </label>
+            <div class="sm:col-span-2 text-sm font-semibold text-slate-800">Which months <span class="font-normal text-slate-500">(none ticked = every month)</span>
+                @php $mSel = array_map('intval', old('months', $reminder->months ?? [])); @endphp
+                <div class="mt-1 flex flex-wrap gap-1.5">
+                    @foreach([4,5,6,7,8,9,10,11,12,1,2,3] as $m)
+                    <label class="mr-month"><input type="checkbox" name="months[]" value="{{ $m }}" @checked(in_array($m, $mSel, true))><span>{{ \Illuminate\Support\Carbon::create(2000, $m, 1)->format('M') }}</span></label>
+                    @endforeach
+                </div>
+            </div>
             <label class="block text-sm font-semibold text-slate-800">Staff responsible
                 <select name="assigned_to" class="mt-1 block min-h-11 w-full rounded-xl border border-slate-300 px-3 font-normal">
                     <option value="">Nobody (me)</option>
@@ -84,7 +92,7 @@
 
     <section class="rounded-2xl border border-slate-200 bg-white p-5">
         <h2 class="text-base font-bold text-slate-900">WhatsApp message</h2>
-        <p class="mt-1 text-xs text-slate-500">You can use: <code>{client}</code> contact name, <code>{title}</code>, <code>{month}</code> this month, <code>{prev_month}</code> last month, <code>{due_date}</code> deadline, <code>{firm}</code> your firm name. You choose English or ગુજરાતી when sending.</p>
+        <p class="mt-1 text-xs text-slate-500">You can use: <code>{client}</code> contact name, <code>{title}</code>, <code>{month}</code> this month, <code>{prev_month}</code> last month, <code>{prev_quarter}</code> last quarter, <code>{due_date}</code> deadline, <code>{firm}</code> your firm name. You choose English or ગુજરાતી when sending.</p>
         <div class="mt-3 grid gap-4 md:grid-cols-2">
             <label class="block text-sm font-semibold text-slate-800">English
                 <textarea name="message_en" rows="8" required class="mt-1 block w-full rounded-xl border border-slate-300 p-3 text-sm font-normal">{{ old('message_en', $reminder->message_en) }}</textarea>

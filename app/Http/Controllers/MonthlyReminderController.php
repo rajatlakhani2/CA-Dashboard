@@ -157,7 +157,7 @@ class MonthlyReminderController extends Controller
     private function maybeGenerateNow(RecurringReminder $r): int
     {
         $month = RecurringReminder::monthStart();
-        if (! $r->is_active || $r->sendDateFor($month)->gt(Carbon::now(\App\Support\AutomationSettings::TIMEZONE)->startOfDay())) {
+        if (! $r->is_active || ! $r->runsInMonth($month->month) || $r->sendDateFor($month)->gt(Carbon::now(\App\Support\AutomationSettings::TIMEZONE)->startOfDay())) {
             return 0;
         }
 
@@ -177,10 +177,13 @@ class MonthlyReminderController extends Controller
             'message_gu' => ['nullable', 'string', 'max:2000'],
             'client_ids' => ['required', 'array', 'min:1'],
             'client_ids.*' => ['integer'],
+            'months' => ['nullable', 'array'],
+            'months.*' => ['integer', 'between:1,12'],
         ], ['client_ids.required' => 'Tick at least one client.']);
 
         $clientIds = Client::query()->whereIn('id', $data['client_ids'])->pluck('id')->all();
         unset($data['client_ids']);
+        $data['months'] = ! empty($data['months']) && count(array_unique($data['months'])) < 12 ? array_values(array_unique(array_map('intval', $data['months']))) : null;
         foreach (['create_task', 'notify_staff', 'notify_me', 'is_active'] as $f) {
             $data[$f] = $request->boolean($f);
         }

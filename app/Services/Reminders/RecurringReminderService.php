@@ -35,7 +35,7 @@ class RecurringReminderService
                 $today = Carbon::now(\App\Support\AutomationSettings::TIMEZONE)->startOfDay();
                 $month = $today->copy()->startOfMonth();
                 foreach (RecurringReminder::query()->where('is_active', true)->get() as $r) {
-                    if ($r->sendDateFor($month)->gt($today)) {
+                    if (! $r->runsInMonth($month->month) || $r->sendDateFor($month)->gt($today)) {
                         continue;
                     }
                     $made += $this->generate($r, $month);

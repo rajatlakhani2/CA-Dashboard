@@ -26,7 +26,7 @@ class ServiceDueGenerator
             }
         }
 
-        return $generatedCount;
+        return $generatedCount + app(\App\Services\Compliance\CompliancePlanner::class)->rollForward();
     }
 
     /**
@@ -44,6 +44,9 @@ class ServiceDueGenerator
         }
 
         $service = $clientService->service;
+        if (str_starts_with((string) $service->code, \App\Support\Compliance\ComplianceCatalog::CODE_PREFIX)) {
+            return false; // compliance-calendar filings have their own exact dates (CompliancePlanner)
+        }
         $dueDay = $clientService->custom_due_day ?? $service->due_day ?? 1; // Default to 1st if missing
 
         $nextDueDate = $this->calculateNextDueDate($service->frequency, $dueDay, $service->due_month);

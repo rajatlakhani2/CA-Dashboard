@@ -57,6 +57,19 @@ class RecurringReminderRun extends Model
         return $withYear ? $name.' '.$d->year : $name;
     }
 
+    /** The calendar quarter before the given month, e.g. "April–June 2026". */
+    public static function quarterBefore(Carbon $month, string $lang): string
+    {
+        $end = $month->copy()->startOfMonth()->subMonthNoOverflow();
+        $end = $end->copy()->month((int) (ceil($end->month / 3) * 3));
+        if ($end->gte($month->copy()->startOfMonth())) {
+            $end->subMonthsNoOverflow(3);
+        }
+        $start = $end->copy()->subMonthsNoOverflow(2);
+
+        return self::monthName($start, $lang, false).'–'.self::monthName($end, $lang);
+    }
+
     public function message(string $lang = 'en'): string
     {
         $r = $this->reminder;
@@ -71,6 +84,7 @@ class RecurringReminderRun extends Model
             '{title}' => $r->title,
             '{month}' => self::monthName($month, $lang),
             '{prev_month}' => self::monthName($month->copy()->subMonthNoOverflow(), $lang),
+            '{prev_quarter}' => self::quarterBefore($month, $lang),
             '{due_date}' => $due,
             '{firm}' => AutomationSettings::firmName(),
         ]);
