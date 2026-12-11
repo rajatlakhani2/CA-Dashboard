@@ -40,7 +40,7 @@
                     <input id="password" name="password" type="password" required autocomplete="current-password">
                 </div>
                 <div class="pb-auth__row">
-                    <label><input id="remember" name="remember" type="checkbox" value="1"> Keep me signed in</label>
+                    <label><input id="remember" name="remember" type="checkbox" value="1" @checked(old('remember', true))> Keep me signed in <span style="opacity:.7;font-weight:400">(next time only the Workspace ID)</span></label>
                     <a href="{{ route('password.request', ['workspace' => old('workspace', $workspace ?? '')]) }}">Forgot password?</a>
                 </div>
                 <button type="submit" class="pb-btn pb-btn--primary pb-btn--lg">Sign in</button>

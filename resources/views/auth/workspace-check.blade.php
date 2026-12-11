@@ -13,6 +13,9 @@
         <div class="pb-auth__card">
             @include('partials.public-auth-brand', ['heading' => 'Welcome back' . ($user?->name ? ', ' . $user->name : ''), 'sub' => 'For security, confirm your firm’s Workspace ID to continue.'])
 
+            @if (session('status'))
+            <div class="pb-auth__status" role="status" style="margin-bottom:12px;padding:10px 12px;border-radius:10px;background:rgba(59,130,246,.12);color:#bfdbfe;font-size:.9rem">{{ session('status') }}</div>
+            @endif
             @if ($errors->any())
             <div class="pb-auth__errors" role="alert">@foreach ($errors->all() as $error)<div>{{ $error }}</div>@endforeach</div>
             @endif
@@ -29,7 +32,8 @@
 
             <form action="{{ route('logout') }}" method="POST" class="pb-auth__foot">
                 @csrf
-                Not {{ $user?->name ?? 'you' }}? <button type="submit" style="background:none;border:0;padding:0;font:inherit;font-weight:600;color:#93c5fd;cursor:pointer">Sign out</button>
+                <input type="hidden" name="full" value="1">
+                Not {{ $user?->name ?? 'you' }}? <button type="submit" style="background:none;border:0;padding:0;font:inherit;font-weight:600;color:#93c5fd;cursor:pointer">Sign out of this device</button>
             </form>
         </div>
     </main>

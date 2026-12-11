@@ -30,9 +30,10 @@ class EnforceSessionIdle
         $now = now()->timestamp;
 
         if ($last > 0 && ($now - $last) > $limit) {
-            auth()->logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
+            $locked = \App\Http\Controllers\LoginController::lockOrSignOut($request);
+            if ($locked && ! ($request->expectsJson() || $request->ajax())) {
+                return redirect()->route('workspace.check');
+            }
 
             if ($request->expectsJson() || $request->ajax()) {
                 return response()->json(['message' => 'Signed out after inactivity.', 'signed_out' => true], 401);
