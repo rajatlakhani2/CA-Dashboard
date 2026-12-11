@@ -805,3 +805,14 @@ body.theme-dense .qa-fab::before { border-color: rgba(20, 184, 166, .3); }
 .dl-tick input { margin-top: 2px; width: 18px; height: 18px; accent-color: #16a34a; flex-shrink: 0; }
 .dl-tick:has(input:checked) span { color: #15803d; text-decoration: line-through; }
 [data-theme="dark"] .dl-tick { color: #cbd5e1; }
+/* Create client from GSTIN */
+.gq-card { border: 1.5px solid var(--cd-primary); border-radius: 16px; background: var(--cd-primary-soft); padding: 16px; }
+.gq-title { font-size: 1rem; font-weight: 800; color: var(--cd-text); }
+.gq-input { min-height: 44px; width: 240px; max-width: 100%; border-radius: 12px; border: 1px solid #cbd5e1; padding: 0 12px; font-size: 1rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; background: #fff; }
+.gq-btn { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--cd-primary); background: #fff; color: var(--cd-primary-text); font-size: .85rem; font-weight: 700; cursor: pointer; }
+.gq-btn:disabled { opacity: .5; cursor: default; }
+.gq-paste { display: block; width: 100%; margin-top: 4px; border-radius: 12px; border: 1px solid #cbd5e1; padding: 10px; font-size: .85rem; background: #fff; }
+.gq-chip { padding: 3px 9px; border-radius: 999px; background: #dcfce7; color: #166534; font-size: .75rem; font-weight: 700; }
+.gq-create { min-height: 44px; padding: 0 20px; border-radius: 12px; border: 0; background: var(--cd-primary); color: #fff; font-size: .9rem; font-weight: 700; cursor: pointer; }
+.gq-create:disabled { background: #94a3b8; cursor: default; }
+[data-theme="dark"] .gq-input, [data-theme="dark"] .gq-paste, [data-theme="dark"] .gq-btn { background: rgba(15, 23, 42, .6); color: #f1f5f9; border-color: rgba(148, 163, 184, .3); }

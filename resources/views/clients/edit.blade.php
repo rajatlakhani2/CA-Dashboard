@@ -72,7 +72,7 @@
                     <label for="entity_type" class="block text-sm font-medium leading-6 text-gray-900">Entity Type</label>
                     <div class="mt-2">
                         <select name="entity_type" id="entity_type" class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-line focus:ring-2 focus:ring-inset focus:ring-primary-600 sm:text-sm sm:leading-6">
-                            @foreach(['Individual', 'Proprietorship', 'Partnership', 'LLP', 'Private Limited', 'Public Limited'] as $type)
+                            @foreach(['Individual', 'Proprietorship', 'Partnership', 'LLP', 'Private Limited', 'Public Limited', 'HUF', 'Trust', 'AOP / BOI', 'Others'] as $type)
                             <option value="{{ $type }}" {{ old('entity_type', $client->entity_type) == $type ? 'selected' : '' }}>{{ $type }}</option>
                             @endforeach
                         </select>

@@ -485,4 +485,28 @@ class ClientController extends Controller
             ->route('clients.index')
             ->with('success', count($ids).' client(s) with reference "'.$groupName.'" were deleted. You can import fresh data now.');
     }
+
+    /** Create-from-GSTIN: what the GSTIN itself says, and whether this client already exists. */
+    public function gstinLookup(Request $request)
+    {
+        $info = \App\Support\Gstin::decode($request->query('gstin'));
+        $existing = null;
+        if ($info['pan']) {
+            $c = Client::query()->where(fn ($q) => $q->where('gstin', $info['gstin'])->orWhereRaw('UPPER(TRIM(pan)) = ?', [$info['pan']]))->first(['id', 'name', 'gstin']);
+            if ($c) {
+                $existing = ['name' => $c->name, 'url' => route('clients.show', $c), 'same_gstin' => strtoupper((string) $c->gstin) === $info['gstin']];
+            }
+        }
+
+        return response()->json($info + ['existing' => $existing]);
+    }
+
+    /** Create-from-GSTIN: read the text pasted from the GST portal search page. */
+    public function gstinParse(Request $request)
+    {
+        $data = $request->validate(['text' => ['required', 'string', 'max:30000']]);
+        $fields = \App\Support\Gstin::parsePortalText($data['text']);
+
+        return response()->json(['ok' => isset($fields['legal_name']) || isset($fields['trade_name']), 'fields' => $fields]);
+    }
 }

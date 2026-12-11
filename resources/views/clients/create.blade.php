@@ -21,6 +21,83 @@
     New clients you add are assigned to <strong>your portfolio</strong> and appear in your client list immediately.
 </div>
 @endif
+<div class="gq-card mb-4" x-data="cdGstinQuick()">
+    <div class="flex flex-wrap items-center gap-2">
+        <h2 class="gq-title">Create from GSTIN</h2>
+        <span class="text-xs text-slate-500">Type the GSTIN – PAN, state and entity type fill in. Paste the GST portal page for name and address.</span>
+    </div>
+    <div class="mt-3 flex flex-wrap items-start gap-2">
+        <input type="text" x-model="gstin" @input.debounce.400ms="lookup()" @keydown.enter.prevent="lookup()" maxlength="20" placeholder="24ABCDE1234F1Z5" autocomplete="off"
+               class="gq-input" aria-label="GSTIN">
+        <button type="button" class="gq-btn" @click="openPortal()" :disabled="!info || !info.pan">Get name &amp; address from GST portal ↗</button>
+    </div>
+    <p class="mt-2 text-sm" x-show="info" x-cloak :class="info && info.valid ? 'text-emerald-700' : 'text-amber-700'">
+        <span x-show="info && info.valid">✓ Valid GSTIN · PAN <b x-text="info?.pan"></b> · <span x-text="info?.state"></span><span x-show="info?.entity_type"> · <span x-text="info?.entity_type"></span></span></span>
+        <span x-show="info && !info.valid" x-text="info?.error"></span>
+    </p>
+    <p class="mt-1 text-sm text-red-700" x-show="info?.existing" x-cloak>
+        Already in your clients: <a :href="info?.existing?.url" class="font-semibold underline" x-text="info?.existing?.name"></a>
+        <span x-text="info?.existing?.same_gstin ? '(same GSTIN)' : '(same PAN, different GSTIN)'"></span>
+    </p>
+    <div class="mt-3" x-show="portalOpened || pasted" x-cloak>
+        <label class="block text-sm font-semibold text-slate-800">Paste the GST portal result here <span class="font-normal text-slate-500">(on that page: enter the captcha, Search, then Ctrl+A, Ctrl+C)</span></label>
+        <textarea rows="3" x-model="paste" @paste="setTimeout(() => parse(), 50)" @input.debounce.600ms="parse()" class="gq-paste" placeholder="Legal Name of Business … Trade Name … Principal Place of Business …"></textarea>
+    </div>
+    <div class="mt-3 flex flex-wrap gap-1.5" x-show="filled.length" x-cloak>
+        <template x-for="f in filled" :key="f"><span class="gq-chip" x-text="'✓ ' + f"></span></template>
+    </div>
+    <div class="mt-3 flex flex-wrap items-center gap-2" x-show="info && info.pan" x-cloak>
+        <button type="submit" form="client-create-form" class="gq-create" :disabled="!nameSet" x-text="nameSet ? 'Create client' : 'Paste the portal page or type the name below'"></button>
+        <span class="text-xs text-slate-500">You can still check every tab below before creating.</span>
+    </div>
+</div>
+<script>
+function cdGstinQuick() {
+    const $f = (id) => document.getElementById(id);
+    const setVal = (id, v) => { const el = $f(id); if (el && v) { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); return true; } return false; };
+    const setSelect = (id, v) => { const el = $f(id); if (!el || !v) return false; let opt = [...el.options].find(o => (o.value || o.text) === v); if (!opt) { opt = new Option(v, v); el.add(opt); } el.value = opt.value || opt.text; el.dispatchEvent(new Event('change', { bubbles: true })); return true; };
+    return {
+        gstin: '', info: null, paste: '', portalOpened: false, pasted: false, filled: [], nameSet: false,
+        mark(label) { if (!this.filled.includes(label)) this.filled.push(label); },
+        async lookup() {
+            const g = this.gstin.replace(/[^a-z0-9]/gi, '').toUpperCase();
+            if (g.length < 15) { this.info = g.length ? { valid: false, error: 'A GSTIN has 15 characters (' + g.length + ' so far).' } : null; return; }
+            try {
+                const r = await fetch(@js(route('clients.gstin-lookup')) + '?gstin=' + encodeURIComponent(g), { headers: { 'Accept': 'application/json' } });
+                this.info = await r.json();
+            } catch (e) { this.info = { valid: false, error: 'Could not check the GSTIN.' }; return; }
+            if (this.info.pan) {
+                setVal('gstin', this.info.gstin) && this.mark('GSTIN');
+                setVal('pan', this.info.pan) && this.mark('PAN');
+                setSelect('entity_type', this.info.entity_type) && this.mark('Entity type');
+                if (this.info.state) this.mark('State: ' + this.info.state);
+            }
+        },
+        async openPortal() {
+            try { await navigator.clipboard.writeText(this.info.gstin); } catch (e) {}
+            window.open('https://services.gst.gov.in/services/searchtp', '_blank', 'noopener');
+            this.portalOpened = true;
+        },
+        async parse() {
+            if (this.paste.trim().length < 20) return;
+            const r = await fetch(@js(route('clients.gstin-parse')), { method: 'POST', headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content, 'Accept': 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify({ text: this.paste }) });
+            const j = await r.json(); const f = j.fields || {};
+            if (!j.ok) return;
+            this.pasted = true;
+            if (f.gstin && f.gstin !== this.info?.gstin) { this.gstin = f.gstin; await this.lookup(); }
+            const isProp = (f.entity_type || this.info?.entity_type) === 'Proprietorship';
+            const name = isProp ? (f.trade_name || f.legal_name) : (f.legal_name || f.trade_name);
+            if (setVal('name', name)) { this.mark('Name'); this.nameSet = true; }
+            if (isProp && f.legal_name) setVal('primary_contact_name', f.legal_name) && this.mark('Proprietor name');
+            setSelect('entity_type', f.entity_type) && this.mark('Constitution');
+            setVal('registered_address', f.address) && this.mark('Address');
+            setVal('industry', f.business_activity) && this.mark('Business activity');
+            if (f.status && !/active/i.test(f.status)) this.mark('⚠ GST status: ' + f.status);
+        },
+        init() { const n = $f('name'); if (n) n.addEventListener('input', () => { this.nameSet = n.value.trim() !== ''; }); },
+    };
+}
+</script>
 <div class="bg-bg-card shadow rounded-lg">
     <!-- Form Header/Tabs -->
     <div class="border-b border-line">
@@ -40,7 +117,7 @@
         </nav>
     </div>
 
-    <form action="{{ route('clients.store') }}" method="POST" class="p-6">
+    <form action="{{ route('clients.store') }}" method="POST" class="p-6" id="client-create-form">
         @csrf
 
         <!-- Tab 1: Basic Info -->
@@ -73,6 +150,10 @@
                             <option>LLP</option>
                             <option>Private Limited</option>
                             <option>Public Limited</option>
+                            <option>HUF</option>
+                            <option>Trust</option>
+                            <option>AOP / BOI</option>
+                            <option>Others</option>
                         </select>
                     </div>
                 </div>
