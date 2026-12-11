@@ -38,7 +38,7 @@ class InvoiceMail extends Mailable
 
     public function attachments(): array
     {
-        $pdf = Pdf::loadView('invoices.pdf', ['invoice' => $this->invoice]);
+        $pdf = Pdf::loadView('invoices.pdf', \App\Support\InvoicePdfData::for($this->invoice));
         $pdfContent = $pdf->output();
 
         return [
