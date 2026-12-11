@@ -246,9 +246,11 @@
                                 <div class="flex-1 grid grid-cols-1 sm:grid-cols-12 gap-3">
                                     <div class="sm:col-span-8">
                                         <label class="sr-only">Description</label>
-                                        <input type="text" :name="'items[' + index + '][description]'" x-model="line.description" required
-                                            placeholder="e.g. GSTR-3B return — Apr 2026, Annual audit fee…"
-                                            class="block w-full rounded-lg border-gray-200 bg-white py-2.5 px-3 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                                        <textarea :name="'items[' + index + '][description]'" x-model="line.description" required rows="1"
+                                            placeholder="e.g. GSTR-3B return — Apr 2026, Annual audit fee… (Shift+Enter for a new line)"
+                                            x-init="$nextTick(() => { $el.style.height = 'auto'; $el.style.height = $el.scrollHeight + 'px'; })"
+                                            @input="$el.style.height = 'auto'; $el.style.height = $el.scrollHeight + 'px'"
+                                            class="block w-full resize-none overflow-hidden rounded-lg border-gray-200 bg-white py-2.5 px-3 text-sm leading-snug shadow-sm focus:border-indigo-500 focus:ring-indigo-500"></textarea>
                                         <template x-if="line.id">
                                             <input type="hidden" :name="'items[' + index + '][id]'" :value="line.id">
                                         </template>

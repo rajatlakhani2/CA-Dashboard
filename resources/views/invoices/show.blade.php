@@ -98,7 +98,7 @@
             <tbody class="divide-y divide-gray-100">
                 @foreach($invoice->items as $item)
                 <tr>
-                    <td class="py-4 text-sm text-gray-800 font-medium">{{ $item->description }}</td>
+                    <td class="py-4 text-sm text-gray-800 font-medium">{!! nl2br(e(trim($item->description))) !!}</td>
                     <td class="py-4 text-right text-sm text-gray-600">{{ $item->quantity + 0 }}</td>
                     <td class="py-4 text-right text-sm text-gray-600">₹ {{ number_format($item->rate, 2) }}</td>
                     <td class="py-4 text-right text-sm text-gray-800 font-bold">₹ {{ number_format($item->amount, 2) }}</td>
@@ -148,7 +148,7 @@
     @if($invoice->notes)
     <div class="px-8 py-6 bg-gray-50 border-t border-gray-200">
         <h4 class="text-sm font-bold text-gray-700 mb-2">Notes</h4>
-        <p class="text-sm text-gray-600">{{ $invoice->notes }}</p>
+        <p class="text-sm text-gray-600">{!! nl2br(e(trim((string) $invoice->notes))) !!}</p>
     </div>
     @endif
 </div>

@@ -105,7 +105,7 @@
         @forelse($invoice->items as $index => $item)
         <tr>
             <td class="text-center">{{ $index + 1 }}</td>
-            <td>{{ $item->description }}</td>
+            <td>{!! nl2br(e(trim($item->description))) !!}</td>
             <td class="text-center">{{ $item->hsn_sac_code ?? '—' }}</td>
             <td class="text-right">{{ $item->quantity + 0 }}</td>
             <td class="text-right">{{ number_format($item->rate, 2) }}</td>
@@ -140,7 +140,7 @@
 </div>
 
 @if($invoice->notes)
-<p style="margin-top:10px;"><strong>Remarks:</strong> {{ $invoice->notes }}</p>
+<p style="margin-top:10px;"><strong>Remarks:</strong> {!! nl2br(e(trim((string) $invoice->notes))) !!}</p>
 @endif
 
 {{-- 8. Bank details --}}
