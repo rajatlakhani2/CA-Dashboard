@@ -336,8 +336,15 @@
                                 @endif
                                 <form method="POST" action="{{ route('logout') }}" class="border-t border-gray-100">
                                     @csrf
-                                    <button type="submit" class="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 font-medium">
-                                        Sign out
+                                    <button type="submit" class="w-full text-left px-4 py-2 text-sm text-gray-800 hover:bg-gray-50 font-medium" title="Next time only the Workspace ID is asked">
+                                        Lock
+                                    </button>
+                                </form>
+                                <form method="POST" action="{{ route('logout') }}">
+                                    @csrf
+                                    <input type="hidden" name="full" value="1">
+                                    <button type="submit" class="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 font-medium" title="Forget this device: next time email and password are needed">
+                                        Sign out of this device
                                     </button>
                                 </form>
                             </div>
