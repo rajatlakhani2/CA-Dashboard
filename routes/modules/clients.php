@@ -42,6 +42,8 @@ Route::middleware('role:partner,manager')->group(function () {
     Route::get('clients/{client}/compliance', [\App\Http\Controllers\ClientComplianceController::class, 'edit'])->name('clients.compliance.edit');
     Route::put('clients/{client}/compliance', [\App\Http\Controllers\ClientComplianceController::class, 'update'])->name('clients.compliance.update');
 });
+Route::get('clients/gstin-lookup', [\App\Http\Controllers\ClientController::class, 'gstinLookup'])->middleware('throttle:60,1')->name('clients.gstin-lookup');
+Route::post('clients/gstin-parse', [\App\Http\Controllers\ClientController::class, 'gstinParse'])->middleware('throttle:60,1')->name('clients.gstin-parse');
 Route::resource('clients', \App\Http\Controllers\ClientController::class);
 });
 
