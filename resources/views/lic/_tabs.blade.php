@@ -2,6 +2,8 @@
     $tabs = [
         ['Overview', route('lic.index'), request()->routeIs('lic.index')],
         ['Policyholders', route('lic.holders'), request()->routeIs('lic.holders*')],
+        ['Reports', route('lic.reports'), request()->routeIs('lic.reports*')],
+        ['Controls', route('lic.controls'), request()->routeIs('lic.controls*')],
         ['Reminders', route('lic.reminders'), request()->routeIs('lic.reminders*')],
         ['Settings & bills', route('lic.settings'), request()->routeIs('lic.settings*')],
     ];

@@ -3,6 +3,7 @@
 namespace App\Services\Lic;
 
 use App\Models\LicBill;
+use App\Models\LicClientPayment;
 use App\Models\LicPolicy;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
@@ -21,7 +22,19 @@ class LicSchedule
     public const UPCOMING = 'Upcoming';
     public const BEFORE = 'Before records';
 
-    public const STATUSES = [self::PAID, self::DUE, self::NOT_PAID, self::NO_MAIL, self::UPCOMING, self::BEFORE];
+    /** The client has paid (marked by you); LIC's commission bill has not shown it yet. */
+    public const AWAITED = 'Client paid – commission awaited';
+
+    /** The client paid, but no commission bill carried it within the waiting days. */
+    public const NO_COMM = 'Client paid – commission not received';
+
+    /** Days to wait for the commission bill after the due date / client's payment date. */
+    public const COMMISSION_WAIT_DAYS = 30;
+
+    public const STATUSES = [self::PAID, self::AWAITED, self::NO_COMM, self::DUE, self::NOT_PAID, self::NO_MAIL, self::UPCOMING, self::BEFORE];
+
+    /** @var array<string, LicClientPayment> keyed policy_id|Y-m of the due date */
+    private array $clientPaid = [];
 
     private ?Carbon $firstBill = null;
 
@@ -41,6 +54,9 @@ class LicSchedule
         $this->lastBillMonth = $bills->max('bill_month') ? Carbon::parse($bills->max('bill_month'))->startOfMonth() : null;
         foreach ($bills as $b) {
             $this->billMonths[$b->bill_month->format('Y-m')] = true;
+        }
+        foreach (LicClientPayment::query()->get() as $cp) {
+            $this->clientPaid[$cp->lic_policy_id.'|'.$cp->due_date->format('Y-m')] = $cp;
         }
     }
 
@@ -138,6 +154,19 @@ class LicSchedule
     {
         $row = $this->base($p, $due, $inst);
         $graceEnd = $due->copy()->addDays($grace);
+        $cp = $this->clientPaid[$p->id.'|'.$due->format('Y-m')] ?? null;
+        if ($cp) {
+            $from = $cp->paid_on->gt($due) ? $cp->paid_on->copy() : $due->copy();
+            $wait = $from->copy()->addDays(self::COMMISSION_WAIT_DAYS);
+            $late = $this->asOf->gt($wait);
+
+            return $row + [
+                'status' => $late ? self::NO_COMM : self::AWAITED, 'timing' => null, 'paid_on' => $cp->paid_on->copy(),
+                'delay' => $late ? (int) $wait->diffInDays($this->asOf) : null, 'client_paid' => true, 'client_payment_id' => $cp->id,
+                'commission_by' => $wait, 'premium' => $cp->amount ?: $p->premium, 'commission' => null, 'bonus' => null, 'pct' => null,
+                'pct_total' => null, 'grace_end' => $graceEnd, 'bill' => null, 'bill_id' => null, 'processed_on' => null, 'off_schedule' => false,
+            ];
+        }
         if ($this->firstBill && $due->lt($this->firstBill)) {
             $status = self::BEFORE;
         } elseif ($due->gt($this->asOf)) {
@@ -195,6 +224,8 @@ class LicSchedule
             'due' => $rows->where('status', self::DUE)->count(),
             'upcoming' => $rows->where('status', self::UPCOMING)->count(),
             'not_paid_premium' => round($rows->where('status', self::NOT_PAID)->sum('premium'), 2),
+            'awaited' => $rows->where('status', self::AWAITED)->count(),
+            'no_commission' => $rows->where('status', self::NO_COMM)->count(),
             'premium' => $prem,
             'commission' => $comm,
             'fy_commission' => round($paid->where('fy_ren', 'First Year')->sum('commission'), 2),

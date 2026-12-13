@@ -34,7 +34,7 @@
                 <tbody class="divide-y divide-slate-100">
                 @forelse($holders as $h)
                     <tr class="hover:bg-slate-50">
-                        <td class="px-3 py-2"><a href="{{ route('lic.holders.show', $h) }}" class="font-semibold text-blue-700 hover:underline">{{ $h->displayName() }}</a></td>
+                        <td class="px-3 py-2"><a href="{{ route('lic.holders.show', $h) }}" class="font-semibold text-blue-700 hover:underline">{{ $h->displayName() }}</a>@if($h->other_names)<div class="text-xs text-slate-500">also: {{ collect($h->other_names)->map(fn ($n) => \App\Services\Lic\LicPolicyholderName::readable($n))->implode(' · ') }}</div>@endif</td>
                         <td class="whitespace-nowrap px-3 py-2">@if($h->mobile){{ $h->mobile }}@else<span class="text-amber-700">missing</span>@endif</td>
                         <td class="px-3 py-2">{{ $h->email }}</td>
                         <td class="whitespace-nowrap px-3 py-2">{{ $h->dob?->format('d-m-Y') }}</td>

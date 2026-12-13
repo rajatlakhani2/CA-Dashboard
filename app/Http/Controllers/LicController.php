@@ -4,12 +4,16 @@ namespace App\Http\Controllers;
 
 use App\Exports\LicArrayExport;
 use App\Models\LicBill;
+use App\Models\LicClientPayment;
+use App\Models\LicHolderMerge;
 use App\Models\LicImport;
 use App\Models\LicPolicy;
 use App\Models\LicPolicyholder;
 use App\Models\LicReminderLog;
 use App\Models\Setting;
+use App\Services\Lic\LicControls;
 use App\Services\Lic\LicGmailSync;
+use App\Services\Lic\LicMerge;
 use App\Services\Lic\LicImporter;
 use App\Services\Lic\LicPolicyholderName;
 use App\Services\Lic\LicReminders;
@@ -264,7 +268,10 @@ class LicController extends Controller
         $reminders = LicReminders::forView(LicReminders::candidates()->where('holder_id', $holder->id));
         $logs = LicReminderLog::query()->with('sender')->whereIn('lic_policy_id', $holder->policies->pluck('id'))->latest('sent_at')->limit(20)->get();
 
-        return view('lic.holder', compact('holder', 'rows', 'sum', 'byFy', 'byPy', 'byPolicy', 'reminders', 'logs'));
+        $merges = $holder->merges()->with('merger')->get();
+        $others = LicPolicyholder::query()->whereKeyNot($holder->id)->orderBy('name')->get(['id', 'name']);
+
+        return view('lic.holder', compact('holder', 'rows', 'sum', 'byFy', 'byPy', 'byPolicy', 'reminders', 'logs', 'merges', 'others'));
     }
 
     /* ---------- policy ---------- */
@@ -305,6 +312,130 @@ class LicController extends Controller
         }
 
         return redirect()->route('lic.holders.show', $policy->lic_policyholder_id ?: $holderId)->with('success', 'Policy '.$policy->policy_no.' saved.');
+    }
+
+    /* ---------- reports & controls ---------- */
+
+    public function reports(Request $request)
+    {
+        $rows = $this->allRows();
+        $view = in_array($request->query('view'), ['year', 'month', 'register'], true) ? $request->query('view') : 'year';
+        $years = LicControls::years($rows);
+        $fy = in_array($request->query('fy'), $years, true) ? $request->query('fy') : (end($years) ?: LicSchedule::fy(Carbon::today()));
+        $holder = $request->query('holder');
+        if (filled($holder)) {
+            $rows = $rows->where('holder_id', (int) $holder)->values();
+        }
+        $data = match ($view) {
+            'month' => LicControls::monthGrid($rows, $fy),
+            'register' => LicControls::register($rows),
+            default => LicControls::yearGrid($rows),
+        };
+        if ($request->query('export') === 'xlsx') {
+            return $this->exportReport($view, $data);
+        }
+
+        return view('lic.reports', ['view' => $view, 'data' => $data, 'years' => $years, 'fy' => $fy, 'holder' => $holder,
+            'holders' => LicPolicyholder::query()->orderBy('name')->get(['id', 'name'])]);
+    }
+
+    private function exportReport(string $view, $data)
+    {
+        $out = [];
+        if ($view === 'register') {
+            $out[] = ['Policyholder', 'Policy no.', 'Plan', 'Mode', 'Instalment', 'Policy year', 'First-year / Renewal', 'Due date', 'Paid on', 'Status',
+                'Premium', 'Commission', 'Commission %', 'Bonus expected (40% FY, par plans)', 'Bonus received', 'Bonus difference', 'Bill'];
+            foreach ($data as $r) {
+                $out[] = [LicPolicyholderName::readable($r['holder']), $r['policy_no'], $r['plan_name'], $r['mode'], $r['inst'], $r['policy_year'], $r['fy_ren'],
+                    $r['due']->format('d-m-Y'), $r['paid_on']?->format('d-m-Y'), $r['status'], $r['premium'], $r['commission'], $r['pct'],
+                    $r['bonus_expected'], $r['status'] === LicSchedule::PAID ? (float) $r['bonus'] : null, $r['bonus_diff'], $r['bill']];
+            }
+
+            return Excel::download(new LicArrayExport($out, 'Register'), 'lic-commission-register.xlsx');
+        }
+        $cols = $view === 'month' ? collect($data['months'])->pluck('label', 'key')->all() : array_combine($data['years'], $data['years']);
+        $head = ['Policyholder', 'Policy no.', 'Plan'];
+        foreach ($cols as $label) {
+            array_push($head, $label.' premium', $label.' commission', $label.' bonus');
+        }
+        $out[] = array_merge($head, ['Total premium', 'Total commission', 'Total bonus', 'Commission + bonus']);
+        $key = $view === 'month' ? 'months' : 'years';
+        $line = function (string $name, string $no, ?string $plan, array $cells, array $t) use ($cols) {
+            $r = [$name, $no, $plan];
+            foreach (array_keys($cols) as $k) {
+                array_push($r, $cells[$k]['premium'] ?: null, $cells[$k]['commission'] ?: null, $cells[$k]['bonus'] ?: null);
+            }
+
+            return array_merge($r, [$t['premium'], $t['commission'], $t['bonus'], round($t['commission'] + $t['bonus'], 2)]);
+        };
+        foreach ($data['clients'] as $c) {
+            $out[] = $line($c['holder'], 'All policies', null, $c[$key], $c['total']);
+            foreach ($c['policies'] as $p) {
+                $out[] = $line('   '.$c['holder'], $p['policy_no'], $p['plan'], $p[$key], $p['total']);
+            }
+        }
+        $out[] = $line('TOTAL', '', null, $data['totals'], $data['grand']);
+
+        return Excel::download(new LicArrayExport($out, $view === 'month' ? 'Month-wise '.$data['fy'] : 'Year-wise'),
+            $view === 'month' ? 'lic-month-wise-'.str_replace(' ', '-', $data['fy']).'.xlsx' : 'lic-year-wise.xlsx');
+    }
+
+    public function controls()
+    {
+        $rows = $this->allRows();
+        $commission = $rows->whereIn('status', [LicSchedule::NO_COMM, LicSchedule::AWAITED, LicSchedule::NOT_PAID])
+            ->sortBy(fn ($r) => $r['due']->format('Ymd'))->values();
+        $bonus = LicControls::bonusCheck();
+        $rates = LicControls::rateCheck($rows);
+        $missing = LicControls::missingMonths();
+        $noMail = $rows->where('status', LicSchedule::NO_MAIL)->values();
+        $tds = LicControls::tdsCheck();
+
+        return view('lic.controls', [
+            'commission' => $commission, 'bonus' => $bonus, 'rates' => $rates, 'missing' => $missing, 'noMail' => $noMail, 'tds' => $tds,
+            'counts' => [
+                'commission' => $commission->whereIn('status', [LicSchedule::NO_COMM, LicSchedule::NOT_PAID])->count(),
+                'bonus' => $bonus->where('flag', true)->count(), 'rates' => $rates['flags']->count(),
+                'missing' => count($missing), 'tds' => $tds->where('flag', true)->count(),
+            ],
+            'waitDays' => LicSchedule::COMMISSION_WAIT_DAYS,
+        ]);
+    }
+
+    public function clientPaid(Request $request)
+    {
+        $d = $request->validate(['policy_id' => ['required', 'integer'], 'due' => ['required', 'date'], 'paid_on' => ['required', 'date', 'before_or_equal:today'],
+            'amount' => ['nullable', 'numeric', 'min:0'], 'note' => ['nullable', 'string', 'max:300']]);
+        $policy = LicPolicy::query()->findOrFail($d['policy_id']);
+        LicClientPayment::updateOrCreate(['lic_policy_id' => $policy->id, 'due_date' => Carbon::parse($d['due'])->toDateString()],
+            ['paid_on' => $d['paid_on'], 'amount' => $d['amount'] ?? null, 'note' => $d['note'] ?? null, 'marked_by' => $request->user()->id]);
+
+        return back()->with('success', 'Marked as paid by the client: policy '.$policy->policy_no.', due '.Carbon::parse($d['due'])->format('d M Y')
+            .'. It will be flagged if no commission arrives within '.LicSchedule::COMMISSION_WAIT_DAYS.' days.');
+    }
+
+    public function clientPaidUndo(LicClientPayment $payment)
+    {
+        $payment->delete();
+
+        return back()->with('success', 'The “client paid” mark was removed.');
+    }
+
+    public function mergeHolder(Request $request, LicPolicyholder $holder)
+    {
+        $d = $request->validate(['other_id' => ['required', 'integer']]);
+        $other = LicPolicyholder::query()->findOrFail($d['other_id']);
+        $name = $other->displayName();
+        LicMerge::merge($holder, $other, $request->user()->id);
+
+        return redirect()->route('lic.holders.show', $holder)->with('success', '“'.$name.'” was merged into this policyholder. You can undo it below.');
+    }
+
+    public function undoMerge(Request $request, LicHolderMerge $merge)
+    {
+        $restored = LicMerge::undo($merge, $request->user()->id);
+
+        return redirect()->route('lic.holders.show', $merge->kept_holder_id)->with('success', 'Merge undone: “'.$restored->displayName().'” is a separate policyholder again.');
     }
 
     /* ---------- reminders ---------- */

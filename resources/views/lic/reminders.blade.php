@@ -11,7 +11,7 @@
             <button type="button" class="rounded-md px-3 py-1.5" :class="lang === 'en' ? 'bg-slate-900 text-white' : 'text-slate-600'" @click="setLang('en')">English</button>
             <button type="button" class="rounded-md px-3 py-1.5" :class="lang === 'gu' ? 'bg-slate-900 text-white' : 'text-slate-600'" @click="setLang('gu')">ગુજરાતી</button>
         </div>
-        <p class="text-sm text-slate-600">Due in the next {{ $daysBefore }} days, in the grace period, or not paid (last 6 months).</p>
+        <p class="text-sm text-slate-600">Client already paid? Use <b>✓ Client paid</b>. Due in the next {{ $daysBefore }} days, in the grace period, or not paid (last 6 months).</p>
         <form method="POST" action="{{ route('lic.reminders.digest') }}" class="ml-auto">@csrf
             <button class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-semibold text-slate-700 hover:border-slate-400" @if(! $digestReady) title="Set your WhatsApp number in Settings → Automations first" @endif>Send this list to my WhatsApp</button>
         </form>
@@ -44,6 +44,20 @@
                     <template x-if="!row.sent">
                         <button type="button" class="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-emerald-700" @click="send(row)">WhatsApp</button>
                     </template>
+                    <details class="relative">
+                        <summary class="cursor-pointer list-none whitespace-nowrap rounded-lg border border-violet-300 px-2.5 py-1.5 text-xs font-semibold text-violet-700 hover:bg-violet-50">✓ Client paid</summary>
+                        <form method="POST" action="{{ route('lic.client-paid') }}" class="absolute right-0 z-20 mt-1 w-64 space-y-2 rounded-xl border border-slate-200 bg-white p-3 shadow-lg">
+                            @csrf
+                            <input type="hidden" name="policy_id" :value="row.policy_id">
+                            <input type="hidden" name="due" :value="row.due">
+                            <p class="text-xs text-slate-600">Takes it off reminders. Flagged in Controls if no commission arrives within 30 days.</p>
+                            <label class="block text-xs font-semibold text-slate-600">Paid on
+                                <input type="date" name="paid_on" required max="{{ now()->toDateString() }}" value="{{ now()->toDateString() }}" class="mt-1 block w-full rounded-lg border-slate-300 text-sm">
+                            </label>
+                            <input type="text" name="note" maxlength="300" placeholder="Note (optional)" class="block w-full rounded-lg border-slate-300 text-sm">
+                            <button class="w-full rounded-lg bg-violet-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-violet-700">Save</button>
+                        </form>
+                    </details>
                 </li>
             </template>
         </ul>

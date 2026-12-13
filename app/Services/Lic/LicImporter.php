@@ -224,7 +224,9 @@ class LicImporter
     {
         $key = self::nameKey($name);
 
-        return LicPolicyholder::query()->get()->first(fn ($h) => self::nameKey($h->name) === $key);
+        // also match names a merged policyholder was known by, so new policies go to the merged record
+        return LicPolicyholder::query()->get()->first(fn ($h) => self::nameKey($h->name) === $key
+            || collect($h->other_names ?? [])->contains(fn ($n) => self::nameKey((string) $n) === $key));
     }
 
     private static function holderHasDetails(LicPolicyholder $h): bool
