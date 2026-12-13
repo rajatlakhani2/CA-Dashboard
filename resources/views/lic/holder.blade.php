@@ -52,12 +52,13 @@
     </template>
 
     {{-- totals --}}
-    <section class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+    <section class="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
         @foreach([
             ['Policies', $holder->policies->count(), $holder->policies->where('status', 'active')->count().' active'],
             ['Premium paid', '₹'.$inr($sum['premium']), $sum['paid'].' instalments'],
             ['Commission earned', '₹'.$inr($sum['commission'], 2), 'First-year ₹'.$inr($sum['fy_commission']).' · Renewal ₹'.$inr($sum['renewal_commission'])],
-            ['Commission %', $pct($sum['pct']), 'of premium paid'],
+            ['Bonus commission', '₹'.$inr($sum['bonus'], 2), 'Total with bonus ₹'.$inr($sum['total'], 2)],
+            ['Commission %', $pct($sum['pct']), 'With bonus '.$pct($sum['pct_total'])],
             ['Paid within grace', ($sum['on_time_pct'] ?? '–').'%', $sum['within_grace'].' on time · '.$sum['late'].' late'],
             ['Not paid till date', $sum['not_paid'], '₹'.$inr($sum['not_paid_premium']).' premium'],
         ] as [$t, $v, $f])
@@ -75,7 +76,7 @@
         <div class="overflow-x-auto">
             <table class="w-full text-sm tabular-nums">
                 <thead class="bg-slate-50 text-left text-xs text-slate-500">
-                    <tr><th class="px-3 py-2">Policy no.</th><th class="px-3 py-2">Plan</th><th class="px-3 py-2">Commenced</th><th class="px-3 py-2 text-right">Term</th><th class="px-3 py-2">Mode</th><th class="px-3 py-2 text-right">Instalment</th><th class="px-3 py-2 text-right">Paid</th><th class="px-3 py-2 text-right">Late</th><th class="px-3 py-2 text-right">Not paid</th><th class="px-3 py-2 text-right">Commission</th><th class="px-3 py-2 text-right">Comm. %</th><th class="px-3 py-2">Status</th><th class="px-3 py-2"></th></tr>
+                    <tr><th class="px-3 py-2">Policy no.</th><th class="px-3 py-2">Plan</th><th class="px-3 py-2">Commenced</th><th class="px-3 py-2 text-right">Term</th><th class="px-3 py-2">Mode</th><th class="px-3 py-2 text-right">Instalment</th><th class="px-3 py-2 text-right">Paid</th><th class="px-3 py-2 text-right">Late</th><th class="px-3 py-2 text-right">Not paid</th><th class="px-3 py-2 text-right">Commission</th><th class="px-3 py-2 text-right">Comm. %</th><th class="px-3 py-2 text-right">Bonus</th><th class="px-3 py-2 text-right">Incl. bonus %</th><th class="px-3 py-2">Status</th><th class="px-3 py-2"></th></tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                 @foreach($holder->policies as $p)
@@ -92,6 +93,8 @@
                         <td class="px-3 py-2 text-right {{ $ps['not_paid'] ? 'font-bold text-rose-700' : '' }}">{{ $ps['not_paid'] }}</td>
                         <td class="px-3 py-2 text-right">{{ $inr($ps['commission'], 2) }}</td>
                         <td class="px-3 py-2 text-right">{{ $pct($ps['pct']) }}</td>
+                        <td class="px-3 py-2 text-right">{{ $ps['bonus'] ? $inr($ps['bonus'], 2) : '–' }}</td>
+                        <td class="px-3 py-2 text-right">{{ $pct($ps['pct_total']) }}</td>
                         <td class="px-3 py-2">{{ ucfirst($p->status) }}</td>
                         <td class="px-3 py-2 text-right"><a href="{{ route('lic.policies.edit', $p) }}" class="text-xs font-semibold text-slate-600 hover:underline">Edit</a></td>
                     </tr>
@@ -107,10 +110,10 @@
             <h2 class="border-b border-slate-100 px-4 py-3 text-base font-bold text-slate-900">Year-wise commission <span class="text-sm font-normal text-slate-500">· financial year of due date</span></h2>
             <div class="overflow-x-auto">
                 <table class="w-full text-sm tabular-nums">
-                    <thead class="bg-slate-50 text-left text-xs text-slate-500"><tr><th class="px-3 py-2">Year</th><th class="px-3 py-2 text-right">Paid</th><th class="px-3 py-2 text-right">Premium</th><th class="px-3 py-2 text-right">Commission</th><th class="px-3 py-2 text-right">Comm. %</th><th class="px-3 py-2 text-right">Not paid</th></tr></thead>
+                    <thead class="bg-slate-50 text-left text-xs text-slate-500"><tr><th class="px-3 py-2">Year</th><th class="px-3 py-2 text-right">Paid</th><th class="px-3 py-2 text-right">Premium</th><th class="px-3 py-2 text-right">Commission</th><th class="px-3 py-2 text-right">Comm. %</th><th class="px-3 py-2 text-right">Bonus</th><th class="px-3 py-2 text-right">Incl. bonus %</th><th class="px-3 py-2 text-right">Not paid</th></tr></thead>
                     <tbody class="divide-y divide-slate-100">
                     @foreach($byFy as $y)
-                        <tr><td class="px-3 py-2 font-semibold">{{ $y['fy'] }}</td><td class="px-3 py-2 text-right">{{ $y['paid'] }}</td><td class="px-3 py-2 text-right">{{ $inr($y['premium']) }}</td><td class="px-3 py-2 text-right">{{ $inr($y['commission'], 2) }}</td><td class="px-3 py-2 text-right">{{ $pct($y['pct']) }}</td><td class="px-3 py-2 text-right {{ $y['not_paid'] ? 'font-bold text-rose-700' : '' }}">{{ $y['not_paid'] }}</td></tr>
+                        <tr><td class="px-3 py-2 font-semibold">{{ $y['fy'] }}</td><td class="px-3 py-2 text-right">{{ $y['paid'] }}</td><td class="px-3 py-2 text-right">{{ $inr($y['premium']) }}</td><td class="px-3 py-2 text-right">{{ $inr($y['commission'], 2) }}</td><td class="px-3 py-2 text-right">{{ $pct($y['pct']) }}</td><td class="px-3 py-2 text-right">{{ $y['bonus'] ? $inr($y['bonus'], 2) : '–' }}</td><td class="px-3 py-2 text-right">{{ $pct($y['pct_total']) }}</td><td class="px-3 py-2 text-right {{ $y['not_paid'] ? 'font-bold text-rose-700' : '' }}">{{ $y['not_paid'] }}</td></tr>
                     @endforeach
                     </tbody>
                 </table>
@@ -121,10 +124,10 @@
             <h2 class="border-b border-slate-100 px-4 py-3 text-base font-bold text-slate-900">Commission % by policy year</h2>
             <div class="overflow-x-auto">
                 <table class="w-full text-sm tabular-nums">
-                    <thead class="bg-slate-50 text-left text-xs text-slate-500"><tr><th class="px-3 py-2">Policy year</th><th class="px-3 py-2 text-right">Instalments</th><th class="px-3 py-2 text-right">Premium</th><th class="px-3 py-2 text-right">Commission</th><th class="px-3 py-2 text-right">Comm. %</th></tr></thead>
+                    <thead class="bg-slate-50 text-left text-xs text-slate-500"><tr><th class="px-3 py-2">Policy year</th><th class="px-3 py-2 text-right">Instalments</th><th class="px-3 py-2 text-right">Premium</th><th class="px-3 py-2 text-right">Commission</th><th class="px-3 py-2 text-right">Comm. %</th><th class="px-3 py-2 text-right">Bonus</th><th class="px-3 py-2 text-right">Incl. bonus %</th></tr></thead>
                     <tbody class="divide-y divide-slate-100">
                     @foreach($byPy as $y)
-                        <tr><td class="px-3 py-2 font-semibold">Year {{ $y['py'] }} <span class="text-xs font-normal text-slate-500">{{ $y['py'] == 1 ? 'first year' : 'renewal' }}</span></td><td class="px-3 py-2 text-right">{{ $y['paid'] }}</td><td class="px-3 py-2 text-right">{{ $inr($y['premium']) }}</td><td class="px-3 py-2 text-right">{{ $inr($y['commission'], 2) }}</td><td class="px-3 py-2 text-right">{{ $pct($y['pct']) }}</td></tr>
+                        <tr><td class="px-3 py-2 font-semibold">Year {{ $y['py'] }} <span class="text-xs font-normal text-slate-500">{{ $y['py'] == 1 ? 'first year' : 'renewal' }}</span></td><td class="px-3 py-2 text-right">{{ $y['paid'] }}</td><td class="px-3 py-2 text-right">{{ $inr($y['premium']) }}</td><td class="px-3 py-2 text-right">{{ $inr($y['commission'], 2) }}</td><td class="px-3 py-2 text-right">{{ $pct($y['pct']) }}</td><td class="px-3 py-2 text-right">{{ $y['bonus'] ? $inr($y['bonus'], 2) : '–' }}</td><td class="px-3 py-2 text-right">{{ $pct($y['pct_total']) }}</td></tr>
                     @endforeach
                     </tbody>
                 </table>

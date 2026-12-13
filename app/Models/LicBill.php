@@ -8,11 +8,11 @@ class LicBill extends Model
 {
     use \App\Models\Concerns\BelongsToOrganization;
 
-    protected $fillable = ['agent_code', 'bill_month', 'batch', 'processed_on', 'total_premium', 'total_commission', 'bonus', 'tds',
+    protected $fillable = ['agent_code', 'bill_month', 'batch', 'processed_on', 'total_premium', 'total_commission', 'bonus', 'bonus_unallocated', 'tds',
         'net_payable', 'source', 'file_name', 'file_hash', 'issues'];
 
     protected $casts = ['bill_month' => 'date', 'processed_on' => 'date', 'issues' => 'array', 'total_premium' => 'float',
-        'total_commission' => 'float', 'bonus' => 'float', 'tds' => 'float', 'net_payable' => 'float'];
+        'total_commission' => 'float', 'bonus' => 'float', 'bonus_unallocated' => 'float', 'tds' => 'float', 'net_payable' => 'float'];
 
     public function lines()
     {

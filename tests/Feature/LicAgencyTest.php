@@ -219,6 +219,30 @@ class LicAgencyTest extends TestCase
         $this->assertSame(1, LicBill::count());
     }
 
+    public function test_bonus_is_credited_to_first_year_participating_policies(): void
+    {
+        $imp = app(LicImporter::class);
+        // 40% of first-year commission of Jeevan Umang (1023.80 + 857.00); Bima Jyoti (760) earns none
+        $imp->importPdf(self::billPdf(7, 2026, 2, '31/07/2026', [
+            ['AGRAWAL MIHIR', '837195159', '745-15', '26/07/2026', '26/07/2026', '28/07/2026', 5119, 1023.8],
+            ['LAKHANI HITESH MUKUNDLAL', '837195167', '760-10', '23/07/2026', '23/07/2026', '29/07/2026', 8554, 1710.8],
+            ['LAKHANI BANSI KAMLESHBHAI', '837195177', '715-15', '28/07/2026', '28/07/2026', '30/07/2026', 4285, 857.0],
+        ], 752.32, 0), 'bonus.pdf');
+        // a bill whose bonus has no first-year line stays unallocated
+        $imp->importPdf(self::billPdf(10, 2025, 2, '31/10/2025', [['SHAH AMIT RAJNIKANT', '937707400', '945-15', '05/09/2025', '05/09/2024', '27/10/2025', 20000, 1500]], 900, 0), 'b.pdf');
+        $imp->finish(true);
+
+        $bonus = fn ($p) => \App\Models\LicBillLine::whereHas('policy', fn ($q) => $q->where('policy_no', $p))->sum('bonus');
+        $this->assertEqualsWithDelta(409.52, $bonus('837195159'), 0.001);
+        $this->assertEqualsWithDelta(0.0, $bonus('837195167'), 0.001);
+        $this->assertEqualsWithDelta(342.80, $bonus('837195177'), 0.001);
+        $this->assertEqualsWithDelta(900.0, LicBill::whereDate('bill_month', '2025-10-01')->value('bonus_unallocated'), 0.001);
+
+        $holder = LicPolicyholder::where('name', 'AGRAWAL MIHIR')->first();
+        $this->actingAs($this->partner)->get(route('lic.holders.show', $holder))->assertOk()->assertSee('Bonus commission')->assertSee('409.52')->assertSee('28.00%');
+        $this->actingAs($this->partner)->get(route('lic.index'))->assertOk()->assertSee('Incl. bonus %')->assertSee('could not be tied to a policy');
+    }
+
     public function test_mime_attachments_are_decoded(): void
     {
         $raw = "Subject: =?UTF-8?B?QmlsbA==?=\r\nContent-Type: multipart/mixed; boundary=\"XX\"\r\n\r\n--XX\r\nContent-Type: text/plain\r\n\r\nhello\r\n--XX\r\nContent-Type: application/pdf; name=\"CM.pdf\"\r\nContent-Disposition: attachment; filename=\"CM.pdf\"\r\nContent-Transfer-Encoding: base64\r\n\r\n".chunk_split(base64_encode('%PDF-1.3 test'))."--XX--\r\n";

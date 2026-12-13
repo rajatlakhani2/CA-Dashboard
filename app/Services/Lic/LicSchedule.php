@@ -124,8 +124,9 @@ class LicSchedule
             'status' => self::PAID,
             'timing' => $delay === null ? null : ($delay <= $grace ? 'Within grace' : 'Late'),
             'paid_on' => $line->adj_date, 'delay' => $delay,
-            'premium' => $line->premium, 'commission' => $line->commission,
+            'premium' => $line->premium, 'commission' => $line->commission, 'bonus' => (float) $line->bonus,
             'pct' => $line->premium > 0 ? round($line->commission / $line->premium * 100, 2) : null,
+            'pct_total' => $line->premium > 0 ? round(($line->commission + $line->bonus) / $line->premium * 100, 2) : null,
             'premium_type' => $line->premium_type ?: $row['premium_type'], 'fy_ren' => $line->fy_ren ?: $row['fy_ren'],
             'policy_year' => $line->policy_year ?: $row['policy_year'],
             'bill' => $line->bill?->label(), 'bill_id' => $line->lic_bill_id, 'processed_on' => $line->bill?->processed_on,
@@ -156,7 +157,7 @@ class LicSchedule
         return $row + [
             'status' => $status, 'timing' => null, 'paid_on' => null,
             'delay' => $status === self::NOT_PAID || $status === self::DUE ? (int) $due->diffInDays($this->asOf, false) : null,
-            'premium' => $p->premium, 'commission' => null, 'pct' => null, 'grace_end' => $graceEnd,
+            'premium' => $p->premium, 'commission' => null, 'bonus' => null, 'pct' => null, 'pct_total' => null, 'grace_end' => $graceEnd,
             'bill' => null, 'bill_id' => null, 'processed_on' => null, 'off_schedule' => false,
         ];
     }
@@ -182,6 +183,7 @@ class LicSchedule
         $paid = $rows->where('status', self::PAID);
         $prem = round($paid->sum('premium'), 2);
         $comm = round($paid->sum('commission'), 2);
+        $bonus = round($paid->sum('bonus'), 2);
 
         return [
             'instalments' => $rows->count(),
@@ -198,6 +200,9 @@ class LicSchedule
             'fy_commission' => round($paid->where('fy_ren', 'First Year')->sum('commission'), 2),
             'renewal_commission' => round($paid->where('fy_ren', 'Renewal')->sum('commission'), 2),
             'pct' => $prem > 0 ? round($comm / $prem * 100, 2) : null,
+            'bonus' => $bonus,
+            'total' => round($comm + $bonus, 2),
+            'pct_total' => $prem > 0 ? round(($comm + $bonus) / $prem * 100, 2) : null,
             'on_time_pct' => $paid->count() ? round($paid->where('timing', 'Within grace')->count() / $paid->count() * 100) : null,
         ];
     }

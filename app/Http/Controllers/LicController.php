@@ -108,6 +108,7 @@ class LicController extends Controller
             'options' => $this->options($all), 'filters' => $request->only(self::FILTERS),
             'totals' => ['holders' => LicPolicyholder::count(), 'policies' => LicPolicy::count(), 'active' => LicPolicy::where('status', 'active')->count(),
                 'bills' => $bills->count(), 'tds' => round($bills->sum('tds'), 2), 'bonus' => round($bills->sum('bonus'), 2),
+                'bonus_unallocated' => round($bills->sum('bonus_unallocated'), 2),
                 'first_bill' => $bills->min('bill_month'), 'last_bill' => $bills->max('bill_month')],
             'asOf' => Carbon::today(),
         ]);
@@ -116,10 +117,11 @@ class LicController extends Controller
     private function exportRows(Collection $rows)
     {
         $data = [['Policyholder', 'Policy no.', 'Plan', 'Mode', 'Instalment no.', 'Due date', 'Financial year', 'Policy year', 'First-year / Renewal',
-            'Status', 'Paid on (adjusted)', 'Days from due', 'Paid', 'Premium', 'Commission', 'Commission %', 'Bill']];
+            'Status', 'Paid on (adjusted)', 'Days from due', 'Paid', 'Premium', 'Commission', 'Commission %', 'Bonus', 'Commission + bonus', 'Commission + bonus %', 'Bill']];
         foreach ($rows as $r) {
             $data[] = [$r['holder'], $r['policy_no'], $r['plan'], $r['mode'], $r['inst'], $r['due']->format('d-m-Y'), $r['fy'], $r['policy_year'],
-                $r['fy_ren'], $r['status'], $r['paid_on']?->format('d-m-Y'), $r['delay'], $r['timing'], $r['premium'], $r['commission'], $r['pct'], $r['bill']];
+                $r['fy_ren'], $r['status'], $r['paid_on']?->format('d-m-Y'), $r['delay'], $r['timing'], $r['premium'], $r['commission'], $r['pct'], $r['bonus'],
+                $r['commission'] === null ? null : round($r['commission'] + ($r['bonus'] ?? 0), 2), $r['pct_total'], $r['bill']];
         }
 
         return Excel::download(new LicArrayExport($data, 'Instalments'), 'lic-instalments-'.now()->format('Ymd').'.xlsx');

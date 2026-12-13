@@ -56,11 +56,12 @@
     </form>
 
     {{-- headline numbers --}}
-    <section class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+    <section class="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
         @foreach([
             ['Premium paid', '₹'.$inr($sum['premium']), $sum['paid'].' instalments'],
             ['Commission', '₹'.$inr($sum['commission'], 2), 'First-year ₹'.$inr($sum['fy_commission']).' · Renewal ₹'.$inr($sum['renewal_commission'])],
-            ['Commission %', $pct($sum['pct']), 'of premium paid'],
+            ['Bonus commission', '₹'.$inr($sum['bonus'], 2), 'Total with bonus ₹'.$inr($sum['total'], 2)],
+            ['Commission %', $pct($sum['pct']), 'With bonus '.$pct($sum['pct_total'])],
             ['Paid within grace', ($sum['on_time_pct'] ?? '–').'%', $sum['within_grace'].' on time · '.$sum['late'].' late'],
             ['Not paid till date', $sum['not_paid'], '₹'.$inr($sum['not_paid_premium']).' premium'],
             ['Due now / upcoming', $sum['due'].' / '.$sum['upcoming'], 'in grace · next 3 months'],
@@ -73,7 +74,7 @@
         @endforeach
     </section>
     @if(! $active)
-    <p class="text-xs text-slate-500">Bonus commission ₹{{ $inr($totals['bonus'], 2) }} is paid per bill, not per policy, so it is not in the figures above. TDS deducted on all bills: ₹{{ $inr($totals['tds']) }}.</p>
+    <p class="text-xs text-slate-500">Bonus: LIC prints it once per bill (₹{{ $inr($totals['bonus'], 2) }} in all); it is credited to each first-year policy at 40% of its first-year commission (participating plans only – Bima Jyoti and other non-participating plans get none).@if($totals['bonus_unallocated'] > 0) ₹{{ $inr($totals['bonus_unallocated'], 2) }} could not be tied to a policy.@endif TDS deducted on all bills: ₹{{ $inr($totals['tds']) }}.</p>
     @endif
 
     {{-- client-wise --}}
@@ -82,7 +83,7 @@
         <div class="overflow-x-auto">
             <table class="w-full text-sm tabular-nums">
                 <thead class="bg-slate-50 text-left text-xs text-slate-500">
-                    <tr><th class="px-3 py-2">Policyholder</th><th class="px-3 py-2 text-right">Policies</th><th class="px-3 py-2 text-right">Paid</th><th class="px-3 py-2 text-right">Within grace</th><th class="px-3 py-2 text-right">Late</th><th class="px-3 py-2 text-right">Not paid</th><th class="px-3 py-2 text-right">Premium paid</th><th class="px-3 py-2 text-right">First-year comm.</th><th class="px-3 py-2 text-right">Renewal comm.</th><th class="px-3 py-2 text-right">Comm. %</th></tr>
+                    <tr><th class="px-3 py-2">Policyholder</th><th class="px-3 py-2 text-right">Policies</th><th class="px-3 py-2 text-right">Paid</th><th class="px-3 py-2 text-right">Within grace</th><th class="px-3 py-2 text-right">Late</th><th class="px-3 py-2 text-right">Not paid</th><th class="px-3 py-2 text-right">Premium paid</th><th class="px-3 py-2 text-right">First-year comm.</th><th class="px-3 py-2 text-right">Renewal comm.</th><th class="px-3 py-2 text-right">Comm. %</th><th class="px-3 py-2 text-right">Bonus</th><th class="px-3 py-2 text-right">Comm. + bonus</th><th class="px-3 py-2 text-right">Incl. bonus %</th></tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                 @forelse($byHolder as $h)
@@ -97,9 +98,12 @@
                         <td class="px-3 py-2 text-right">{{ $inr($h['fy_commission'], 2) }}</td>
                         <td class="px-3 py-2 text-right">{{ $inr($h['renewal_commission'], 2) }}</td>
                         <td class="px-3 py-2 text-right">{{ $pct($h['pct']) }}</td>
+                        <td class="px-3 py-2 text-right">{{ $h['bonus'] ? $inr($h['bonus'], 2) : '–' }}</td>
+                        <td class="px-3 py-2 text-right font-semibold">{{ $inr($h['total'], 2) }}</td>
+                        <td class="px-3 py-2 text-right">{{ $pct($h['pct_total']) }}</td>
                     </tr>
                 @empty
-                    <tr><td colspan="10" class="px-3 py-6 text-center text-slate-500">No instalments match these filters.</td></tr>
+                    <tr><td colspan="13" class="px-3 py-6 text-center text-slate-500">No instalments match these filters.</td></tr>
                 @endforelse
                 </tbody>
             </table>
@@ -112,7 +116,7 @@
         <div class="overflow-x-auto">
             <table class="w-full text-sm tabular-nums">
                 <thead class="bg-slate-50 text-left text-xs text-slate-500">
-                    <tr><th class="px-3 py-2">Financial year</th><th class="px-3 py-2 text-right">Paid</th><th class="px-3 py-2 text-right">Premium paid</th><th class="px-3 py-2 text-right">First-year comm.</th><th class="px-3 py-2 text-right">Renewal comm.</th><th class="px-3 py-2 text-right">Total comm.</th><th class="px-3 py-2 text-right">Comm. %</th><th class="px-3 py-2 text-right">Not paid</th>@unless($active)<th class="px-3 py-2 text-right">Bonus (bills)</th><th class="px-3 py-2 text-right">TDS (bills)</th>@endunless</tr>
+                    <tr><th class="px-3 py-2">Financial year</th><th class="px-3 py-2 text-right">Paid</th><th class="px-3 py-2 text-right">Premium paid</th><th class="px-3 py-2 text-right">First-year comm.</th><th class="px-3 py-2 text-right">Renewal comm.</th><th class="px-3 py-2 text-right">Total comm.</th><th class="px-3 py-2 text-right">Comm. %</th><th class="px-3 py-2 text-right">Bonus</th><th class="px-3 py-2 text-right">Comm. + bonus</th><th class="px-3 py-2 text-right">Incl. bonus %</th><th class="px-3 py-2 text-right">Not paid</th>@unless($active)<th class="px-3 py-2 text-right">TDS (bills)</th>@endunless</tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                 @foreach($byFy as $y)
@@ -124,9 +128,11 @@
                         <td class="px-3 py-2 text-right">{{ $inr($y['renewal_commission'], 2) }}</td>
                         <td class="px-3 py-2 text-right font-semibold">{{ $inr($y['commission'], 2) }}</td>
                         <td class="px-3 py-2 text-right">{{ $pct($y['pct']) }}</td>
+                        <td class="px-3 py-2 text-right">{{ $y['bonus'] ? $inr($y['bonus'], 2) : '–' }}</td>
+                        <td class="px-3 py-2 text-right font-semibold">{{ $inr($y['total'], 2) }}</td>
+                        <td class="px-3 py-2 text-right">{{ $pct($y['pct_total']) }}</td>
                         <td class="px-3 py-2 text-right {{ $y['not_paid'] ? 'text-rose-700 font-bold' : '' }}">{{ $y['not_paid'] }}</td>
                         @unless($active)
-                        <td class="px-3 py-2 text-right">{{ $inr($billFy[$y['fy']]['bonus'] ?? null, 2) }}</td>
                         <td class="px-3 py-2 text-right">{{ $inr($billFy[$y['fy']]['tds'] ?? null) }}</td>
                         @endunless
                     </tr>
@@ -134,7 +140,7 @@
                 </tbody>
             </table>
         </div>
-        @unless($active)<p class="px-4 pb-3 text-xs text-slate-500">Bonus and TDS columns are by the financial year of the bill month; the others by the due date of the instalment.</p>@endunless
+        @unless($active)<p class="px-4 pb-3 text-xs text-slate-500">The TDS column is by the financial year of the bill month; the others by the due date of the instalment.</p>@endunless
     </section>
 
     {{-- every instalment --}}
