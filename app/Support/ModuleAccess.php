@@ -25,6 +25,7 @@ class ModuleAccess
         'activity' => 'Activity Pulse',
         'settings' => 'Settings',
         'system' => 'System Health',
+        'lic' => 'LIC Agency',
     ];
 
     public static function defaultsForRole(string $role): array
@@ -45,6 +46,7 @@ class ModuleAccess
                 'subscriptions' => false,
                 'activity' => false,
                 'system' => false,
+                'lic' => false,
             ]),
             'article' => [
                 'dashboard' => false,
@@ -67,6 +69,7 @@ class ModuleAccess
                 'activity' => false,
                 'settings' => false,
                 'system' => false,
+                'lic' => false,
             ],
             'staff', 'intern' => array_merge($all, [
                 'billing' => false,
@@ -82,6 +85,7 @@ class ModuleAccess
                 'tds' => false,
                 'activity' => false,
                 'system' => false,
+                'lic' => false,
             ]),
             default => array_merge($all, [
                 'billing' => false,
@@ -90,6 +94,7 @@ class ModuleAccess
                 'staff' => false,
                 'credentials' => false,
                 'system' => false,
+                'lic' => false,
             ]),
         };
     }
