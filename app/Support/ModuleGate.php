@@ -19,6 +19,7 @@ class ModuleGate
             'Compliance' => ['service_dues', 'personal_renewals', 'compliance', 'dsc', 'tds'],
             'Finance' => ['invoices', 'billing', 'payments', 'expenses', 'subscriptions'],
             'Insights' => ['reports', 'activity'],
+            'LIC Agency' => ['lic'],
             'Administration' => ['settings', 'system'],
         ];
     }

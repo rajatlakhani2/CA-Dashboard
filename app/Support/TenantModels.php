@@ -75,6 +75,12 @@ final class TenantModels
             WhatsAppMessageLog::class,
             BankAccount::class,
             \App\Models\AutomationLog::class,
+            \App\Models\LicPolicyholder::class,
+            \App\Models\LicPolicy::class,
+            \App\Models\LicBill::class,
+            \App\Models\LicBillLine::class,
+            \App\Models\LicImport::class,
+            \App\Models\LicReminderLog::class,
         ];
     }
 }

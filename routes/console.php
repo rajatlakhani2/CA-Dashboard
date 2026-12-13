@@ -42,3 +42,6 @@ Schedule::command('tasks:send-daily-digest')->dailyAt($digestTime);
 
 // Phase 3 automations: checked hourly; each firm's own switches and hours decide what is sent.
 Schedule::command('automation:run')->hourlyAt(1)->withoutOverlapping();
+
+// LIC agency: read commission bills from Gmail and send the daily premium list (each firm's own hours).
+Schedule::command('lic:run')->hourlyAt(7)->withoutOverlapping();
