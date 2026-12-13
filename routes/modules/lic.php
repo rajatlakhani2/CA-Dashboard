@@ -16,6 +16,12 @@ Route::middleware(['role:partner,manager,ceo', 'module:lic'])->prefix('lic')->na
     Route::delete('policyholders/{holder}', [LicController::class, 'destroyHolder'])->name('holders.destroy');
     Route::get('policies/{policy}/edit', [LicController::class, 'editPolicy'])->name('policies.edit');
     Route::put('policies/{policy}', [LicController::class, 'updatePolicy'])->name('policies.update');
+    Route::get('reports', [LicController::class, 'reports'])->name('reports');
+    Route::get('controls', [LicController::class, 'controls'])->name('controls');
+    Route::post('client-paid', [LicController::class, 'clientPaid'])->name('client-paid');
+    Route::delete('client-paid/{payment}', [LicController::class, 'clientPaidUndo'])->name('client-paid.undo');
+    Route::post('policyholders/{holder}/merge', [LicController::class, 'mergeHolder'])->name('holders.merge');
+    Route::post('merges/{merge}/undo', [LicController::class, 'undoMerge'])->name('merges.undo');
     Route::get('reminders', [LicController::class, 'reminders'])->name('reminders');
     Route::post('reminders/sent', [LicController::class, 'markReminder'])->name('reminders.sent');
     Route::post('reminders/digest', [LicController::class, 'sendDigest'])->name('reminders.digest');

@@ -19,11 +19,12 @@
             <th class="px-3 py-2 text-right">Incl. bonus %</th>
             <th class="px-3 py-2">FY / Renewal</th>
             <th class="px-3 py-2">Bill</th>
+            <th class="px-3 py-2"></th>
         </tr>
     </thead>
     <tbody class="divide-y divide-slate-100">
     @forelse($list as $r)
-        <tr class="{{ $r['status'] === 'Not paid till date' ? 'bg-rose-50/60' : '' }}">
+        <tr class="{{ in_array($r['status'], ['Not paid till date', 'Client paid – commission not received'], true) ? 'bg-rose-50/60' : '' }}">
             <td class="whitespace-nowrap px-3 py-2">{{ $r['due']->format('d-m-Y') }}</td>
             @if($showHolder)
             <td class="px-3 py-2">@if($r['holder_id'])<a class="text-blue-700 hover:underline" href="{{ route('lic.holders.show', $r['holder_id']) }}">{{ \App\Services\Lic\LicPolicyholderName::readable($r['holder']) }}</a>@else{{ $r['holder'] }}@endif</td>
@@ -41,9 +42,10 @@
             <td class="px-3 py-2 text-right">{{ $r['bonus'] && $r['pct_total'] !== null ? number_format($r['pct_total'], 2).'%' : '' }}</td>
             <td class="px-3 py-2">{{ $r['fy_ren'] }}</td>
             <td class="whitespace-nowrap px-3 py-2 text-xs text-slate-500">{{ $r['bill'] }}</td>
+            <td class="px-3 py-2 text-right">@include('lic._client-paid', ['r' => $r])</td>
         </tr>
     @empty
-        <tr><td colspan="15" class="px-3 py-6 text-center text-slate-500">No instalments match these filters.</td></tr>
+        <tr><td colspan="16" class="px-3 py-6 text-center text-slate-500">No instalments match these filters.</td></tr>
     @endforelse
     </tbody>
 </table>

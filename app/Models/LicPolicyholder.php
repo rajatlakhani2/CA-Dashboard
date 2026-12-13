@@ -11,11 +11,16 @@ class LicPolicyholder extends Model
 
     protected $fillable = ['name', 'mobile', 'email', 'dob', 'address', 'city', 'pan', 'language', 'reminders_enabled', 'notes', 'greet_as'];
 
-    protected $casts = ['dob' => 'date', 'reminders_enabled' => 'boolean'];
+    protected $casts = ['dob' => 'date', 'reminders_enabled' => 'boolean', 'other_names' => 'array'];
 
     public function policies()
     {
         return $this->hasMany(LicPolicy::class)->orderBy('commencement_date');
+    }
+
+    public function merges()
+    {
+        return $this->hasMany(LicHolderMerge::class, 'kept_holder_id')->latest('id');
     }
 
     public function greeting(): string

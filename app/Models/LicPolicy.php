@@ -25,6 +25,11 @@ class LicPolicy extends Model
         return $this->hasMany(LicBillLine::class)->orderBy('due_date');
     }
 
+    public function clientPayments()
+    {
+        return $this->hasMany(LicClientPayment::class);
+    }
+
     public function reminderLogs()
     {
         return $this->hasMany(LicReminderLog::class);

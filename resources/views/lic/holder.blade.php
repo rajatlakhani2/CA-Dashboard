@@ -16,6 +16,7 @@
     <section class="flex flex-wrap items-start gap-4 rounded-2xl border border-slate-200 bg-white p-5">
         <div class="min-w-0 flex-1">
             <h1 class="text-xl font-bold text-slate-900">{{ $holder->displayName() }}</h1>
+            @if($holder->other_names)<p class="text-xs text-slate-500">Also on LIC bills as: {{ collect($holder->other_names)->map(fn ($n) => \App\Services\Lic\LicPolicyholderName::readable($n))->implode(' · ') }}</p>@endif
             <p class="mt-1 text-sm text-slate-600">
                 @if($holder->mobile){{ $holder->mobile }}@else<span class="text-amber-700">No mobile saved</span>@endif
                 @if($holder->email) · {{ $holder->email }}@endif
@@ -29,6 +30,44 @@
             @if($wa)<a href="https://wa.me/{{ $wa }}" target="_blank" rel="noopener" class="rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-700">WhatsApp</a>@endif
             <a href="{{ route('lic.holders.edit', $holder) }}" class="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:border-slate-400">Edit details</a>
         </div>
+    </section>
+
+    {{-- same person under another name --}}
+    <section class="rounded-2xl border border-slate-200 bg-white p-4" x-data="{ pick: '' }">
+        <div class="flex flex-wrap items-end gap-2">
+            <div class="min-w-0 flex-1">
+                <h2 class="text-sm font-bold text-slate-900">Same person under another name?</h2>
+                <p class="text-xs text-slate-500">Moves that record's policies here and keeps its name as “also on LIC bills as”. Logged below — you can undo it.</p>
+            </div>
+            <form method="POST" action="{{ route('lic.holders.merge', $holder) }}" class="flex flex-wrap items-end gap-2"
+                  onsubmit="return confirm('Merge the selected policyholder into {{ addslashes($holder->displayName()) }}? You can undo this later.')">
+                @csrf
+                <select name="other_id" x-model="pick" required class="rounded-lg border-slate-300 text-sm">
+                    <option value="">Choose policyholder to merge in…</option>
+                    @foreach($others as $o)<option value="{{ $o->id }}">{{ $o->displayName() }}</option>@endforeach
+                </select>
+                <button class="rounded-lg bg-slate-900 px-3 py-2 text-sm font-semibold text-white disabled:opacity-40" :disabled="!pick">Merge into this</button>
+            </form>
+        </div>
+        @if($merges->isNotEmpty())
+        <ul class="mt-3 divide-y divide-slate-100 border-t border-slate-100 text-sm">
+            @foreach($merges as $m)
+            <li class="flex flex-wrap items-center gap-2 py-2">
+                <span class="min-w-0 flex-1 {{ $m->undone_at ? 'text-slate-400 line-through' : 'text-slate-700' }}">
+                    Merged “{{ \App\Services\Lic\LicPolicyholderName::readable($m->merged_name) }}” ({{ count($m->policy_ids ?? []) }} {{ count($m->policy_ids ?? []) === 1 ? 'policy' : 'policies' }})
+                    · {{ $m->created_at->timezone('Asia/Kolkata')->format('d M Y, g:i A') }}@if($m->merger) · {{ $m->merger->name }}@endif
+                </span>
+                @if($m->undone_at)
+                    <span class="text-xs text-slate-500">Undone {{ $m->undone_at->timezone('Asia/Kolkata')->format('d M Y') }}</span>
+                @else
+                    <form method="POST" action="{{ route('lic.merges.undo', $m) }}" onsubmit="return confirm('Undo this merge? The other name becomes a separate policyholder again.')">@csrf
+                        <button class="text-xs font-semibold text-rose-700 hover:underline">Undo</button>
+                    </form>
+                @endif
+            </li>
+            @endforeach
+        </ul>
+        @endif
     </section>
 
     {{-- reminders waiting for this person --}}
