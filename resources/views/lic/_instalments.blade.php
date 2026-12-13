@@ -15,6 +15,8 @@
             <th class="px-3 py-2 text-right">Premium</th>
             <th class="px-3 py-2 text-right">Commission</th>
             <th class="px-3 py-2 text-right">Comm. %</th>
+            <th class="px-3 py-2 text-right">Bonus</th>
+            <th class="px-3 py-2 text-right">Incl. bonus %</th>
             <th class="px-3 py-2">FY / Renewal</th>
             <th class="px-3 py-2">Bill</th>
         </tr>
@@ -35,11 +37,13 @@
             <td class="px-3 py-2 text-right">{{ $inr($r['premium']) }}</td>
             <td class="px-3 py-2 text-right">{{ $inr($r['commission'], 2) }}</td>
             <td class="px-3 py-2 text-right">{{ $r['pct'] !== null ? number_format($r['pct'], 2).'%' : '' }}</td>
+            <td class="px-3 py-2 text-right">{{ $r['bonus'] ? $inr($r['bonus'], 2) : '' }}</td>
+            <td class="px-3 py-2 text-right">{{ $r['bonus'] && $r['pct_total'] !== null ? number_format($r['pct_total'], 2).'%' : '' }}</td>
             <td class="px-3 py-2">{{ $r['fy_ren'] }}</td>
             <td class="whitespace-nowrap px-3 py-2 text-xs text-slate-500">{{ $r['bill'] }}</td>
         </tr>
     @empty
-        <tr><td colspan="13" class="px-3 py-6 text-center text-slate-500">No instalments match these filters.</td></tr>
+        <tr><td colspan="15" class="px-3 py-6 text-center text-slate-500">No instalments match these filters.</td></tr>
     @endforelse
     </tbody>
 </table>

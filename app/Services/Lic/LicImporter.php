@@ -85,6 +85,7 @@ class LicImporter
 
             return $bill;
         });
+        LicBonus::allocate($bill);
 
         $note = $bill->issues ? ' Check: '.implode(' ', $bill->issues) : '';
         $this->log($source, $ref, $fileName, 'imported', count($parsed['lines']).' policy line(s) from '.$bill->label().'.'.$note, $bill->id);
@@ -136,6 +137,9 @@ class LicImporter
             $this->refreshPolicy($policy, $lastProcessed);
         }
         $this->consolidateHolders();
+        if ($all) {
+            LicBill::query()->each(fn ($b) => LicBonus::allocate($b));
+        }
         $this->touched = [];
     }
 
