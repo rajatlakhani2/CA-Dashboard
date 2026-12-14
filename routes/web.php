@@ -109,5 +109,6 @@ Route::middleware([
     require __DIR__ . '/modules/finance.php';
     require __DIR__ . '/modules/reports.php';
     require __DIR__ . '/modules/lic.php';
+    require __DIR__ . '/modules/mf.php';
 });
 

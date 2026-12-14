@@ -1,0 +1,27 @@
+PRUDENT-DEALSLIP-EXPORT v1, exported 2026-12-14T15:42:26.243Z, bills 3
+#BILL,1157053,MAY-21,10.62,307480,Priya Kiritkumar Rajpopat,CAS-HDFC,1157053,42083024
+Trail Details 
+Folio No,Sub Group,Client,Scheme,Tran Type,Tran Date,Amount,Date From,Date To,Days,AvgAssets,Net Brokerage Rate %,Brok Amt,Pay. Type
+3059939/69,Bhavesh Tulsidas Abhani Family,Bhavesh Tulsidas Abhani,Bandhan Value Fund -Regular Plan-Growth,eSip,17 Feb 21,999.95,01 Apr 21,30 Apr 21,30,1031.45,0.61,0.52,Normal
+908109303606,Kiritkumar Shantilal Rajpopat Family,Kiritkumar Shantilal Rajpopat,Axis ELSS - Tax Saver Fund - Regular Plan - Growth,Pur,04 Mar 21,20998.95,01 Apr 21,30 Apr 21,30,21746.29,0.45,8.48,Normal
+3059939/69,Bhavesh Tulsidas Abhani Family,Bhavesh Tulsidas Abhani,Bandhan Value Fund -Regular Plan-Growth,eSip,17 Mar 21,999.95,01 Apr 21,30 Apr 21,30,1013.32,1.19,0.99,B30
+
+ClawBack Recovery Details 
+Folio No,Tran Date,Red. Tran Date,Client,Scheme,Red Units,Tran Type,Claw Back
+3059939/69,17 Feb 21,29 Apr 21,Bhavesh Tulsidas Abhani,Bandhan Value Fund -Regular Plan-Growth,15.6580,eSip,0.99
+#END
+#BILL,1166468,JUN-21,11.53,307480,Priya Kiritkumar Rajpopat,CAS-HDFC,1166468,42083024
+Trail Details 
+Folio No,Sub Group,Client,Scheme,Tran Type,Tran Date,Amount,Date From,Date To,Days,AvgAssets,Net Brokerage Rate %,Brok Amt,Pay. Type
+908109303606,Kiritkumar Shantilal Rajpopat Family,Kiritkumar Shantilal Rajpopat,Axis ELSS - Tax Saver Fund - Regular Plan - Growth,Pur,04 Mar 21,20998.95,01 May 21,31 May 21,31,22100.00,0.45,8.45,Normal
+3059939/69,Bhavesh Tulsidas Abhani Family,Bhavesh Tulsidas Abhani,Bandhan Value Fund -Regular Plan-Growth,eSip,17 Feb 21,999.95,01 May 21,31 May 21,31,1040.00,0.61,0.54,Normal
+3059939/69,Bhavesh Tulsidas Abhani Family,Bhavesh Tulsidas Abhani,Bandhan Value Fund -Regular Plan-Growth,eSip,17 Mar 21,999.95,01 May 21,31 May 21,31,1020.00,0.61,0.53,Normal
+3059939/69,Bhavesh Tulsidas Abhani Family,Bhavesh Tulsidas Abhani,Bandhan Value Fund -Regular Plan-Growth,eSip,17 May 21,999.95,17 May 21,31 May 21,15,1000.00,0.61,0.25,Normal
+#END
+#BILL,1179630,AUG-21,3.00,307480,Priya Kiritkumar Rajpopat,CAS-HDFC,1179630,42083024
+Trail Details 
+Folio No,Sub Group,Client,Scheme,Tran Type,Tran Date,Amount,Date From,Date To,Days,AvgAssets,Net Brokerage Rate %,Brok Amt,Pay. Type
+3059939/69,Bhavesh Tulsidas Abhani Family,Bhavesh Tulsidas Abhani,Bandhan Value Fund -Regular Plan-Growth,eSip,17 Feb 21,999.95,01 Jul 21,31 Jul 21,31,1050.00,0.50,0.45,Normal
+3059939/69,Bhavesh Tulsidas Abhani Family,Bhavesh Tulsidas Abhani,Bandhan Value Fund -Regular Plan-Growth,eSip,17 Mar 21,999.95,01 Jul 21,31 Jul 21,31,1030.00,0.50,0.44,Normal
+3059939/69,Bhavesh Tulsidas Abhani Family,Bhavesh Tulsidas Abhani,Bandhan Value Fund -Regular Plan-Growth,eSip,17 May 21,999.95,01 Jul 21,31 Jul 21,31,1010.00,0.50,0.43,Normal
+#END

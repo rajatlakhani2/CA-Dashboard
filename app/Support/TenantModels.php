@@ -81,6 +81,13 @@ final class TenantModels
             \App\Models\LicBillLine::class,
             \App\Models\LicImport::class,
             \App\Models\LicReminderLog::class,
+            \App\Models\LicClientPayment::class,
+            \App\Models\LicHolderMerge::class,
+            \App\Models\MfClient::class,
+            \App\Models\MfBill::class,
+            \App\Models\MfTrailLine::class,
+            \App\Models\MfClawback::class,
+            \App\Models\MfClientMerge::class,
         ];
     }
 }
