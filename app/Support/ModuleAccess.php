@@ -26,6 +26,7 @@ class ModuleAccess
         'settings' => 'Settings',
         'system' => 'System Health',
         'lic' => 'LIC Agency',
+        'mf' => 'Mutual Funds',
     ];
 
     public static function defaultsForRole(string $role): array
@@ -47,6 +48,7 @@ class ModuleAccess
                 'activity' => false,
                 'system' => false,
                 'lic' => false,
+                'mf' => false,
             ]),
             'article' => [
                 'dashboard' => false,
@@ -70,6 +72,7 @@ class ModuleAccess
                 'settings' => false,
                 'system' => false,
                 'lic' => false,
+                'mf' => false,
             ],
             'staff', 'intern' => array_merge($all, [
                 'billing' => false,
@@ -86,6 +89,7 @@ class ModuleAccess
                 'activity' => false,
                 'system' => false,
                 'lic' => false,
+                'mf' => false,
             ]),
             default => array_merge($all, [
                 'billing' => false,
@@ -95,6 +99,7 @@ class ModuleAccess
                 'credentials' => false,
                 'system' => false,
                 'lic' => false,
+                'mf' => false,
             ]),
         };
     }
