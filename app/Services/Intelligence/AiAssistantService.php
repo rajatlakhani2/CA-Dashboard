@@ -18,6 +18,9 @@ class AiAssistantService
      *
      * @return array{provider: string, key: string, model: string, base_url: string}|null
      */
+    /** Gemini models to try, newest first (a retired model answers 404). */
+    public const GEMINI_MODELS = ['gemini-3.5-flash', 'gemini-3.1-flash-lite', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'];
+
     public function connection(): ?array
     {
         $key = trim((string) \App\Models\Setting::get('ai_api_key', ''));
@@ -28,10 +31,16 @@ class AiAssistantService
             [$provider, $defaultModel, $base] = match ($chosen) {
                 'anthropic' => ['anthropic', 'claude-haiku-5-5', 'https://api.anthropic.com/v1'],
                 'openai' => ['openai', 'gpt-4o-mini', rtrim((string) config('ai.openai.base_url', 'https://api.openai.com/v1'), '/')],
-                default => ['openai', 'gemini-2.5-flash', 'https://generativelanguage.googleapis.com/v1beta/openai'],
+                default => ['openai', self::GEMINI_MODELS[0], 'https://generativelanguage.googleapis.com/v1beta/openai'],
             };
+            // Gemini models are retired every year or so: without a model chosen, use the one that last worked.
+            $fallbacks = [];
+            if ($chosen === 'gemini' && $model === '') {
+                $defaultModel = (string) \Illuminate\Support\Facades\Cache::get('ai_gemini_model_ok', $defaultModel);
+                $fallbacks = array_values(array_diff(self::GEMINI_MODELS, [$defaultModel]));
+            }
 
-            return ['provider' => $provider, 'key' => $key, 'model' => $model !== '' ? $model : $defaultModel, 'base_url' => $base];
+            return ['provider' => $provider, 'key' => $key, 'model' => $model !== '' ? $model : $defaultModel, 'base_url' => $base, 'fallbacks' => $fallbacks];
         }
         if (config('ai.enabled') && filled(config('ai.openai.api_key'))) {
             return ['provider' => 'openai', 'key' => (string) config('ai.openai.api_key'), 'model' => (string) config('ai.openai.model'), 'base_url' => rtrim((string) config('ai.openai.base_url'), '/')];
@@ -104,6 +113,30 @@ class AiAssistantService
     protected function complete(string $systemPrompt, string $userPrompt): array
     {
         $c = $this->connection();
+        if ($c && ! empty($c['fallbacks'])) {
+            foreach (array_merge([$c['model']], $c['fallbacks']) as $model) {
+                $res = $this->completeWith(array_merge($c, ['model' => $model]), $systemPrompt, $userPrompt);
+                if ($res['ok'] || ($res['status'] ?? 0) !== 404) {
+                    if ($res['ok']) {
+                        \Illuminate\Support\Facades\Cache::forever('ai_gemini_model_ok', $model);
+                    }
+                    unset($res['status']);
+
+                    return $res;
+                }
+            }
+            unset($res['status']);
+
+            return $res;
+        }
+        $res = $this->completeWith($c, $systemPrompt, $userPrompt);
+        unset($res['status']);
+
+        return $res;
+    }
+
+    private function completeWith(?array $c, string $systemPrompt, string $userPrompt): array
+    {
         if (! $c) {
             return [
                 'ok' => false,
@@ -145,6 +178,7 @@ class AiAssistantService
                 return [
                     'ok' => false,
                     'text' => null,
+                    'status' => $response->status(),
                     'error' => in_array($response->status(), [401, 403], true)
                         ? 'The AI key was refused. Check it in Settings → Automations → AI writing assistant.'
                         : 'The AI service returned an error ('.$response->status().'). Check the key, model and credit.',

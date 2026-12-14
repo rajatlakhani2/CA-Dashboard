@@ -41,6 +41,18 @@ class PersonalWhatsApp
         return self::gateway($orgId) !== null && MeetingReminderService::whatsappNumberFor($orgId) !== null;
     }
 
+    /** GREEN-API link status: "authorized", "notAuthorized", "blocked", "starting"… or null if it cannot be read. */
+    public static function state(array $gw): ?string
+    {
+        try {
+            $res = Http::timeout(10)->acceptJson()->get("{$gw['url']}/waInstance{$gw['instance']}/getStateInstance/{$gw['token']}");
+
+            return $res->successful() ? ((string) $res->json('stateInstance') ?: null) : null;
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
     /** @return array{success: bool, message: string} */
     public static function send(?int $orgId, string $text): array
     {
@@ -52,6 +64,16 @@ class PersonalWhatsApp
         $gw = self::gateway($orgId);
         if (! $gw) {
             return app(WhatsAppService::class)->sendMessage($number, $text, true);
+        }
+
+        // GREEN-API accepts and queues messages even when its WhatsApp is logged out, so the
+        // message would show as "sent" but never arrive. Check the link first.
+        $state = self::state($gw);
+        if ($state !== null && $state !== 'authorized') {
+            $why = 'WhatsApp is not linked to GREEN-API (status: '.$state.'). Open console.green-api.com → your instance → scan the QR code from WhatsApp → Linked devices.';
+            Log::warning('GREEN-API WhatsApp not sent: '.$why);
+
+            return ['success' => false, 'message' => 'GREEN-API: '.$why];
         }
 
         try {
