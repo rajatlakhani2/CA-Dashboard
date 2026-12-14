@@ -411,6 +411,7 @@
                 </div>
                 @endif
 
+                @include('partials.whatsapp-health')
                 @yield('content')
             </main>
         </div>

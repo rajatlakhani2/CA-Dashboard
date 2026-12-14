@@ -109,7 +109,7 @@ class MeetingWhatsappAiTest extends TestCase
         Http::fake(['generativelanguage.googleapis.com/*' => Http::response(['choices' => [['message' => ['content' => 'Dear Mehul, see you at 3 PM. – AI Firm']]]])]);
         $this->actingAs($this->partner)->postJson(route('ai.draft'), ['purpose' => 'rewrite', 'text' => 'meeting at 3'])->assertOk()->assertJson(['ok' => true]);
         Http::assertSent(fn ($r) => $r->url() === 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions'
-            && $r->hasHeader('Authorization', 'Bearer AIza-free') && $r['model'] === 'gemini-2.5-flash');
+            && $r->hasHeader('Authorization', 'Bearer AIza-free') && $r['model'] === 'gemini-3.5-flash');
         $this->actingAs($this->partner)->get(route('settings.automations'))->assertSee('Google Gemini – free key')->assertSee('Free ChatGPT');
     }
 

@@ -84,7 +84,9 @@ class ConnectionCheck
         $label = str_contains($c['base_url'], 'googleapis') ? 'Google Gemini' : ($c['provider'] === 'anthropic' ? 'Claude' : 'OpenAI');
         $res = $ai->write('Reply with the single word OK.', 'Test');
         if ($res['ok']) {
-            return ['name' => $name, 'ok' => true, 'detail' => "{$label} ({$c['model']}) answered – AI drafting works."];
+            $used = $ai->connection()['model'] ?? $c['model'];
+
+            return ['name' => $name, 'ok' => true, 'detail' => "{$label} ({$used}) answered – AI drafting works."];
         }
 
         return ['name' => $name, 'ok' => false, 'detail' => "{$label}: ".($res['error'] ?? 'no answer').' “Free ChatGPT ↗” still works meanwhile.'];
