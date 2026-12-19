@@ -83,6 +83,7 @@ final class TenantModels
             \App\Models\LicReminderLog::class,
             \App\Models\LicClientPayment::class,
             \App\Models\LicHolderMerge::class,
+            \App\Models\WaBotMessage::class,
             \App\Models\MfClient::class,
             \App\Models\MfBill::class,
             \App\Models\MfTrailLine::class,

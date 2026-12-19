@@ -146,7 +146,7 @@ class MonthlyRemindersTest extends TestCase
         $this->assertSame(2, RecurringReminderRun::count());
 
         $text = app(AutomationService::class)->dailyDigest(Organization::firstOrFail(), $this->partner)['text'];
-        $this->assertStringContainsString('Client WhatsApp reminders to send (2)', $text);
+        $this->assertStringContainsString('CLIENT WHATSAPP REMINDERS TO SEND* (2)', $text);
         $this->assertStringContainsString('GST data – 2 clients', $text);
     }
 }

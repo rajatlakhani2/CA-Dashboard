@@ -53,6 +53,23 @@ class PersonalWhatsApp
         }
     }
 
+    /** Send to any WhatsApp chat through the firm's GREEN-API link (used by the bot to reply). */
+    public static function sendTo(?int $orgId, string $chatId, string $text): array
+    {
+        $gw = self::gateway($orgId);
+        if (! $gw) {
+            return ['success' => false, 'message' => 'GREEN-API is not set up.'];
+        }
+        try {
+            $res = Http::timeout(25)->acceptJson()->post("{$gw['url']}/waInstance{$gw['instance']}/sendMessage/{$gw['token']}",
+                ['chatId' => $chatId, 'message' => Str::limit($text, 4000, "\n…")]);
+
+            return ['success' => $res->successful() && filled($res->json('idMessage')), 'message' => $res->successful() ? 'Sent' : 'HTTP '.$res->status()];
+        } catch (\Throwable $e) {
+            return ['success' => false, 'message' => $e->getMessage()];
+        }
+    }
+
     /** @return array{success: bool, message: string} */
     public static function send(?int $orgId, string $text): array
     {

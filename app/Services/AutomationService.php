@@ -367,21 +367,28 @@ class AutomationService
         $today = $this->today();
         $d = $today->toDateString();
         $first = $me ? Str::before(trim((string) preg_replace('/^(CA|CS|CMA|Mr\.?|Ms\.?|Mrs\.?|Dr\.?)\s+/i', '', $me->name)), ' ') : '';
-        $lines = ['Good morning'.($first !== '' ? ', '.$first : '').'. Today at '.AutomationSettings::firmName().' – '.$today->format('D, j M').':'];
+        $lines = ['☀️ *Good morning'.($first !== '' ? ', '.$first : '').'*', '_'.AutomationSettings::firmName().' · '.$today->format('l, j M').'_'];
         $count = 0;
-        $section = function (string $title, Collection $rows, int $total = null) use (&$lines, &$count) {
+        $glance = [];
+        $icons = ['Meetings today' => '📅', 'Client WhatsApp reminders to send' => '💬', 'Overdue tasks' => '⚠️', 'Tasks due today' => '📌',
+            'Other high-priority tasks' => '🔥', 'Filings overdue or due in 3 days' => '🗓️', 'Personal renewals (next 7 days)' => '⏰', 'DSC expiring in 15 days' => '🔑'];
+        $short = ['Meetings today' => 'meetings', 'Overdue tasks' => 'overdue', 'Tasks due today' => 'due today', 'Filings overdue or due in 3 days' => 'filings'];
+        $section = function (string $title, Collection $rows, int $total = null) use (&$lines, &$count, &$glance, $icons, $short) {
             if ($rows->isEmpty()) {
                 return;
             }
             $total ??= $rows->count();
             $count += $total;
+            if (isset($short[$title])) {
+                $glance[] = $total.' '.$short[$title];
+            }
             $lines[] = '';
-            $lines[] = "*{$title} ({$total})*";
-            foreach ($rows->take(8) as $r) {
-                $lines[] = '• '.$r;
+            $lines[] = ($icons[$title] ?? '•').' *'.mb_strtoupper($title).'* ('.$total.')';
+            foreach ($rows->take(8)->values() as $i => $r) {
+                $lines[] = ($i + 1).'. '.$r;
             }
             if ($rows->count() > 8) {
-                $lines[] = "…and ".($rows->count() - 8).' more';
+                $lines[] = '   …and '.($rows->count() - 8).' more';
             }
         };
 
@@ -431,22 +438,28 @@ class AutomationService
         $leaves = \App\Models\Leave::query()->with('user:id,name')->whereDate('leave_date', $d)->where('status', '!=', 'rejected')->get();
         if ($leaves->isNotEmpty()) {
             $lines[] = '';
-            $lines[] = '*On leave today:* '.$leaves->map(fn ($l) => ($l->user->name ?? '—').($l->status === 'pending' ? ' (not approved yet)' : ''))->implode(', ');
+            $lines[] = '🌴 *On leave today:* '.$leaves->map(fn ($l) => ($l->user->name ?? '—').($l->status === 'pending' ? ' (not approved yet)' : ''))->implode(', ');
         }
 
         // Billing queue
         $toBill = Task::query()->whereIn('status', Task::TERMINAL_STATUSES)->where('is_billed', false)->count();
         if ($toBill > 0) {
             $lines[] = '';
-            $lines[] = "*Billing queue:* {$toBill} finished task".($toBill === 1 ? '' : 's').' waiting to be billed or marked FOC.';
+            $lines[] = "🧾 *Billing queue:* {$toBill} finished task".($toBill === 1 ? '' : 's').' waiting to be billed or marked FOC.';
         }
 
         if ($count === 0) {
             $lines[] = '';
-            $lines[] = 'Nothing overdue or due today. Have a good day!';
+            $lines[] = '👍 Nothing overdue or due today. Have a good day!';
+        } elseif ($glance) {
+            array_splice($lines, 2, 0, ['', '📊 *At a glance:* '.implode(' · ', $glance)]);
         }
         $lines[] = '';
-        $lines[] = 'Open your dashboard: '.route('dashboard');
+        $lines[] = '━━━━━━━━━━━━';
+        $lines[] = '🔗 '.route('dashboard');
+        if (\App\Services\WhatsApp\WaBotSettings::enabled()) {
+            $lines[] = '💬 Reply *help* to add tasks, meetings or notes from WhatsApp';
+        }
 
         return ['text' => implode("\n", $lines), 'count' => $count];
     }
