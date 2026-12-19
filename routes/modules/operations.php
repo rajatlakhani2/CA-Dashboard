@@ -34,6 +34,9 @@ Route::middleware('module:settings')->group(function () {
     Route::post('/settings/automations/check', [\App\Http\Controllers\AutomationController::class, 'checkConnections'])->middleware('throttle:10,1')->name('settings.automations.check');
     Route::post('/settings/automations/test-digest', [\App\Http\Controllers\AutomationController::class, 'testDigest'])->name('settings.automations.test-digest');
     Route::post('/settings/automations/test-brief', [\App\Http\Controllers\AutomationController::class, 'testBrief'])->name('settings.automations.test-brief');
+    Route::get('/settings/whatsapp-bot', [\App\Http\Controllers\WaBotController::class, 'index'])->name('settings.whatsapp-bot');
+    Route::post('/settings/whatsapp-bot/connect', [\App\Http\Controllers\WaBotController::class, 'connect'])->name('settings.whatsapp-bot.connect');
+    Route::post('/settings/whatsapp-bot/disconnect', [\App\Http\Controllers\WaBotController::class, 'disconnect'])->name('settings.whatsapp-bot.disconnect');
     Route::get('/settings', [\App\Http\Controllers\SettingsController::class, 'index'])->name('settings.index');
     Route::put('/settings', [\App\Http\Controllers\SettingsController::class, 'update'])->name('settings.update');
     Route::get('/demo/themes', [\App\Http\Controllers\ThemeGalleryController::class, 'index'])->name('demo.themes');

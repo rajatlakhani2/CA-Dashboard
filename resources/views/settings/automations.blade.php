@@ -144,6 +144,16 @@
             @endif
         </section>
 
+        {{-- WhatsApp bot --}}
+        <section class="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-lg font-bold text-slate-900">🤖 WhatsApp bot</h2>
+                @if(\App\Services\WhatsApp\WaBotSettings::enabled())<span class="rounded-full bg-emerald-600 px-2.5 py-0.5 text-xs font-bold text-white">On</span>@endif
+            </div>
+            <p class="mt-1 text-sm text-slate-600">Type on WhatsApp – “task GST 3B for Shah Traders by 20 Dec”, “today”, “done 12” – and the dashboard is updated; the bot replies with what it saved.</p>
+            <a href="{{ route('settings.whatsapp-bot') }}" class="mt-2 inline-block text-sm font-semibold text-emerald-800 underline">Set up the bot and see the conversation →</a>
+        </section>
+
         {{-- AI writing assistant --}}
         <section class="rounded-2xl border border-violet-200 bg-violet-50/50 p-5">
             <div class="flex flex-wrap items-center justify-between gap-2">
