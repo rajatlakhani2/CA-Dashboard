@@ -448,6 +448,20 @@ class AutomationService
             $lines[] = "🧾 *Billing queue:* {$toBill} finished task".($toBill === 1 ? '' : 's').' waiting to be billed or marked FOC.';
         }
 
+        try {
+            if (\App\Models\MailAccount::query()->exists()) {
+                $mc = \App\Services\Mail\MailTracker::counts();
+                $bits = array_filter([$mc['new'] ? $mc['new'].' new' : null, $mc['action'] ? $mc['action'].' need action' : null,
+                    $mc['notices'] ? $mc['notices'].' notice'.($mc['notices'] > 1 ? 's' : '') : null, $mc['awaiting'] ? $mc['awaiting'].' awaiting reply' : null]);
+                if ($bits) {
+                    $lines[] = '';
+                    $lines[] = '📧 *Mail:* '.implode(' · ', $bits);
+                    $count += $mc['action'] + $mc['notices'];
+                }
+            }
+        } catch (\Throwable) {
+        }
+
         if ($count === 0) {
             $lines[] = '';
             $lines[] = '👍 Nothing overdue or due today. Have a good day!';

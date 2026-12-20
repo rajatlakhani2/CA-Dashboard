@@ -45,3 +45,6 @@ Schedule::command('automation:run')->hourlyAt(1)->withoutOverlapping();
 
 // LIC agency: read commission bills from Gmail and send the daily premium list (each firm's own hours).
 Schedule::command('lic:run')->hourlyAt(7)->withoutOverlapping();
+
+// Mail tracker: read connected mailboxes every 10 minutes.
+Schedule::command('mail:sync')->everyTenMinutes()->withoutOverlapping(30);

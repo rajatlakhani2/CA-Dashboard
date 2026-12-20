@@ -84,6 +84,8 @@ final class TenantModels
             \App\Models\LicClientPayment::class,
             \App\Models\LicHolderMerge::class,
             \App\Models\WaBotMessage::class,
+            \App\Models\MailAccount::class,
+            \App\Models\MailMessage::class,
             \App\Models\MfClient::class,
             \App\Models\MfBill::class,
             \App\Models\MfTrailLine::class,
