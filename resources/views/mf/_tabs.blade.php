@@ -8,9 +8,9 @@
         ['Bills & upload', route('mf.settings'), request()->routeIs('mf.settings*')],
     ];
 @endphp
-<nav class="flex flex-wrap gap-1 rounded-xl border border-slate-200 bg-white p-1" aria-label="Mutual fund sections">
+<nav class="cd-tabs" aria-label="Mutual fund sections">
     @foreach($tabs as [$label, $url, $on])
-        <a href="{{ $url }}" class="rounded-lg px-3 py-2 text-sm font-semibold {{ $on ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100' }}" @if($on) aria-current="page" @endif>{{ $label }}</a>
+        <a href="{{ $url }}" class="{{ $on ? 'cd-tab is-active' : 'cd-tab' }}" @if($on) aria-current="page" @endif>{{ $label }}</a>
     @endforeach
 </nav>
 @if(session('success'))<div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{{ session('success') }}</div>@endif

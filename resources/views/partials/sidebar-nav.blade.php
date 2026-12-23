@@ -220,21 +220,28 @@
 <ul class="cd-nav" x-data="{
         key: 'cadash.sidebar.groups',
         open: {},
+        q: '',
+        m(t) { return ! this.q || t.toLowerCase().includes(this.q.trim().toLowerCase()); },
         init() {
             try { this.open = JSON.parse(localStorage.getItem(this.key) || '{}') || {}; } catch (e) { this.open = {}; }
         },
-        isOpen(name, hasActive) { return hasActive || this.open[name] !== false; },
+        isOpen(name, hasActive) { return this.q.trim() !== '' || hasActive || this.open[name] !== false; },
         toggle(name, hasActive) {
             this.open[name] = ! this.isOpen(name, hasActive);
             try { localStorage.setItem(this.key, JSON.stringify(this.open)); } catch (e) {}
         },
     }">
+    <li class="cd-nav-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" x-model="q" @keydown.escape="q = ''" @keydown.enter.prevent="[...$el.closest('.cd-nav').querySelectorAll('.cd-nav-link')].find(a => a.offsetParent)?.click()"
+               placeholder="Find a page…" aria-label="Find a page in the menu" autocomplete="off">
+    </li>
     @foreach($groups as [$heading, $items])
     @php
         $hasActive = collect($items)->contains('active', true);
         $slug = \Illuminate\Support\Str::slug($heading);
     @endphp
-    <li class="cd-nav-group" :class="isOpen('{{ $heading }}', {{ $hasActive ? 'true' : 'false' }}) ? 'is-open' : 'is-closed'">
+    <li class="cd-nav-group" x-show="{{ \Illuminate\Support\Js::from(collect($items)->map(fn ($i) => $i['label'].' '.$heading)->values()) }}.some(l => m(l))" :class="isOpen('{{ $heading }}', {{ $hasActive ? 'true' : 'false' }}) ? 'is-open' : 'is-closed'">
         <button type="button" class="cd-nav-heading" @click="toggle('{{ $heading }}', {{ $hasActive ? 'true' : 'false' }})"
             :aria-expanded="isOpen('{{ $heading }}', {{ $hasActive ? 'true' : 'false' }})" aria-controls="cd-nav-{{ $slug }}">
             <svg class="cd-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
@@ -243,7 +250,7 @@
         </button>
         <ul id="cd-nav-{{ $slug }}" class="cd-nav-items">
             @foreach($items as $it)
-            <li>
+            <li x-show="m({{ \Illuminate\Support\Js::from($it['label'].' '.$heading) }})">
                 <a href="{{ $it['url'] }}" class="cd-nav-link {{ $it['active'] ? 'is-active' : '' }}" @if($it['active']) aria-current="page" @endif @if($it['tour']) data-tour="{{ $it['tour'] }}" @endif>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $icons[$it['icon']] !!}</svg>
                     <span>{{ $it['label'] }}</span>
