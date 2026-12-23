@@ -1,0 +1,137 @@
+/* ============================================================
+   CA Dashboard – UI refresh (Dec 2026)
+   Loaded after cadash-ui.css. One place for the cleaner look:
+   softer cards, calmer tables, shared tabs/menus, a menu search,
+   less clutter on the dashboard and a proper phone layout.
+   ============================================================ */
+
+:root {
+    --cd-radius: 14px;
+    --cd-radius-sm: 10px;
+    --cd-shadow-1: 0 1px 2px rgba(15, 23, 42, .04), 0 1px 3px rgba(15, 23, 42, .06);
+    --cd-shadow-2: 0 4px 16px -4px rgba(15, 23, 42, .10), 0 2px 6px -2px rgba(15, 23, 42, .06);
+}
+[data-theme="dark"] {
+    --cd-shadow-1: 0 1px 2px rgba(0, 0, 0, .35);
+    --cd-shadow-2: 0 6px 18px -6px rgba(0, 0, 0, .55);
+}
+
+/* ---------- Page canvas ---------- */
+main.main-content-pad { padding-top: 1.5rem; padding-bottom: 2.5rem; max-width: 1600px; margin-inline: auto; }
+.main-shell > header { background: color-mix(in srgb, var(--cd-surface) 88%, transparent) !important; backdrop-filter: saturate(160%) blur(10px); box-shadow: none !important; border-bottom: 1px solid var(--cd-border) !important; }
+.cd-page-title { letter-spacing: -.01em; }
+
+/* ---------- Cards: one radius, one soft shadow ---------- */
+main .shadow, main .shadow-sm, main .shadow-md { box-shadow: var(--cd-shadow-1) !important; }
+main .rounded-lg.bg-white, main .rounded-xl.bg-white, main .rounded-2xl.bg-white,
+main .bg-white.ring-1, main .bg-bg-card.ring-1 { border-radius: var(--cd-radius); }
+
+/* ---------- Tables: calmer header, more air, hover row ---------- */
+main table thead th {
+    font-size: .7rem !important; font-weight: 700 !important; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--cd-muted) !important; background: var(--cd-surface-2) !important;
+    padding-top: .7rem !important; padding-bottom: .7rem !important; border-bottom: 1px solid var(--cd-border) !important;
+}
+main table tbody tr { transition: background-color .12s ease; }
+main table tbody tr:hover { background: color-mix(in srgb, var(--cd-primary) 4%, transparent); }
+main table tbody td { border-color: var(--cd-border); }
+
+/* ---------- Shared buttons and drop-down menu ---------- */
+.cd-btn-ghost {
+    display: inline-flex; align-items: center; gap: .45rem; padding: .5rem .85rem; border-radius: var(--cd-radius-sm);
+    border: 1px solid var(--cd-border); background: var(--cd-surface); color: var(--cd-text); font-size: .85rem; font-weight: 600;
+    box-shadow: var(--cd-shadow-1); cursor: pointer;
+}
+.cd-btn-ghost:hover { border-color: var(--cd-border-strong); background: var(--cd-surface-2); }
+.cd-menu { background: var(--cd-surface); border: 1px solid var(--cd-border); border-radius: var(--cd-radius); box-shadow: var(--cd-shadow-2); padding: .35rem; }
+.cd-menu__item { display: block; width: 100%; text-align: left; padding: .55rem .75rem; border-radius: 8px; font-size: .85rem; font-weight: 500; color: var(--cd-text); }
+.cd-menu__item:hover { background: var(--cd-surface-2); }
+.cd-menu__item--danger { color: #dc2626; }
+.cd-menu__item--danger:hover { background: #fef2f2; }
+[data-theme="dark"] .cd-menu__item--danger:hover { background: rgba(220, 38, 38, .15); }
+.cd-menu__form { margin: .25rem 0; padding: .6rem .75rem; border-top: 1px solid var(--cd-border); border-bottom: 1px solid var(--cd-border); }
+.cd-menu__label { display: block; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--cd-muted); margin-bottom: .4rem; }
+
+/* ---------- Section tabs (Mail, Mutual Funds, LIC) ---------- */
+.cd-tabs {
+    display: flex; align-items: center; gap: .25rem; padding: .3rem; border-radius: var(--cd-radius);
+    background: var(--cd-surface); border: 1px solid var(--cd-border); box-shadow: var(--cd-shadow-1);
+    overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.cd-tabs::-webkit-scrollbar { display: none; }
+.cd-tab {
+    flex: 0 0 auto; white-space: nowrap; padding: .5rem .85rem; border-radius: 10px; font-size: .85rem; font-weight: 600;
+    color: var(--cd-text-2); transition: background-color .12s ease, color .12s ease;
+}
+.cd-tab:hover { background: var(--cd-surface-2); color: var(--cd-text); }
+.cd-tab.is-active { background: var(--cd-primary-soft); color: var(--cd-primary-text); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cd-primary) 25%, transparent); }
+.cd-tab-end { margin-left: auto; }
+
+/* ---------- Sidebar: find-a-page box + tighter rows ---------- */
+.cd-nav-search { position: relative; margin: 0 .75rem .75rem; list-style: none; }
+.cd-nav-search svg { position: absolute; left: .7rem; top: 50%; width: 16px; height: 16px; transform: translateY(-50%); color: rgba(226, 232, 240, .55); pointer-events: none; }
+.cd-nav-search input {
+    width: 100%; padding: .55rem .75rem .55rem 2.1rem; border-radius: 10px; font-size: .85rem;
+    background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .12); color: #f1f5f9;
+}
+.cd-nav-search input::placeholder { color: rgba(226, 232, 240, .55); }
+.cd-nav-search input:focus { outline: none; border-color: rgba(96, 165, 250, .7); background: rgba(255, 255, 255, .12); box-shadow: 0 0 0 3px rgba(96, 165, 250, .25); }
+.cd-nav-search input::-webkit-search-cancel-button { filter: invert(1) opacity(.6); }
+.cd-nav-link { padding-top: .5rem !important; padding-bottom: .5rem !important; border-radius: 10px !important; }
+.cd-nav-link.is-active { box-shadow: inset 3px 0 0 #60a5fa; }
+
+/* ---------- Dashboard: less chrome on each card ---------- */
+.exec-widget__drag-label, .executive-summary__layout-hint { display: none !important; }
+.exec-widget__drag { opacity: .45; padding: .25rem .4rem !important; min-width: 0 !important; border-color: transparent !important; background: transparent !important; }
+.exec-widget:hover .exec-widget__drag, .exec-widget__drag:focus-visible { opacity: 1; }
+.exec-widget { border-radius: var(--cd-radius) !important; box-shadow: var(--cd-shadow-1) !important; }
+.exec-widget__collapse { border-color: transparent !important; background: transparent !important; opacity: .6; }
+.exec-widget__collapse:hover { opacity: 1; background: var(--cd-surface-2) !important; }
+.exec-widget__resize-layer { opacity: 0; transition: opacity .15s ease; }
+.exec-widget:hover .exec-widget__resize-layer { opacity: 1; }
+.mission-control__eyebrow { letter-spacing: .12em; }
+
+/* ---------- Floating helpers: smaller, out of the way ---------- */
+.dashboard-help-chat__tab { transform-origin: right center; opacity: .85; }
+.dashboard-help-chat__tab:hover { opacity: 1; }
+@media (min-width: 1024px) { .dashboard-help-chat__tab { top: auto !important; bottom: 140px !important; } }
+
+/* ============================================================
+   Phones and small tablets
+   ============================================================ */
+@media (max-width: 767px) {
+    main.main-content-pad { padding: 1rem .75rem calc(88px + env(safe-area-inset-bottom, 0px)) !important; }
+    .main-shell > header .cd-page-title { font-size: 1.05rem; }
+
+    /* the bottom bar already has Add: no second floating + */
+    .qa-fab { display: none !important; }
+
+    /* dashboard greeting: compact */
+    .executive-summary__header { padding: 1rem !important; gap: .75rem !important; }
+    .mission-control__heading { font-size: 1.25rem !important; line-height: 1.3; }
+    .exec-widget__drag { display: none !important; }
+    .exec-widget__resize-layer { display: none !important; }
+
+    /* tables scroll sideways instead of squashing */
+    main .overflow-x-auto, main table { -webkit-overflow-scrolling: touch; }
+    main table { font-size: .82rem; }
+    main table th, main table td { padding-left: .6rem !important; padding-right: .6rem !important; white-space: nowrap; }
+
+    /* bigger touch targets, full-width primary buttons in forms */
+    .cd-tab { padding: .55rem .8rem; }
+    .cd-tab-end { margin-left: 0; }
+    main input:not([type=checkbox]):not([type=radio]), main select, main textarea { font-size: 16px !important; } /* stops iOS zoom */
+
+    /* help tab and tour pill sit above the bottom bar, smaller */
+    .dashboard-help-chat__tab { display: none !important; }
+    .demo-tour-fab { padding: .55rem !important; font-size: 0 !important; gap: 0 !important; right: 16px !important; bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important; }
+    .demo-tour-fab svg { width: 20px; height: 20px; }
+}
+
+/* phone bottom bar: cleaner active state */
+.mobile-bottom-nav { backdrop-filter: saturate(160%) blur(12px); background: color-mix(in srgb, var(--cd-surface) 92%, transparent) !important; border-top: 1px solid var(--cd-border) !important; }
+[data-theme="dark"] .mobile-bottom-nav { background: color-mix(in srgb, var(--cd-surface) 92%, transparent) !important; }
+@media (max-width: 767px) {
+    .executive-summary__header { flex-direction: column !important; align-items: stretch !important; }
+    .executive-summary__header > div:last-child { justify-content: flex-start; }
+}

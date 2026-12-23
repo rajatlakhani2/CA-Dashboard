@@ -1,7 +1,8 @@
 @extends('layouts.app')
 
 @section('header')
-<div class="flex justify-end items-center w-full gap-2 flex-wrap">
+<span class="md:hidden">Dashboard</span>
+<div class="hidden md:flex justify-end items-center w-full gap-2 flex-wrap">
         @can('create', App\Models\Client::class)
         <a href="{{ route('clients.create') }}" class="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-xs font-semibold text-gray-700 shadow-sm hover:border-indigo-200 hover:bg-indigo-50 transition">
             <svg class="h-4 w-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>

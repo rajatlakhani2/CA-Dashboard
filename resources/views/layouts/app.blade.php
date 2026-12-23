@@ -170,6 +170,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
     <link rel="stylesheet" href="/css/phone.css?v={{ @filemtime(public_path('css/phone.css')) ?: 1 }}">
     <link rel="stylesheet" href="/css/cadash-ui.css?v={{ @filemtime(public_path('css/cadash-ui.css')) ?: 1 }}">
+    <link rel="stylesheet" href="/css/cadash-refresh.css?v={{ @filemtime(public_path('css/cadash-refresh.css')) ?: 1 }}">
 </head>
 
 <body class="h-full theme-{{ \App\Support\UiTheme::forUser(auth()->user()) }} workspace-{{ $workspaceType ?? \App\Support\WorkspaceProfile::current() }}">

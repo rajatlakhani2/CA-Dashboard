@@ -94,43 +94,26 @@ Clients
     </div>
 
     @can('export', App\Models\Client::class)
-    <!-- Import/Export & Actions -->
-    <div class="flex flex-col sm:flex-row justify-end space-y-3 sm:space-y-0 sm:space-x-3 mb-4 items-center">
-        <!-- Download Template -->
-        <a href="{{ route('clients.template') }}" class="text-sm text-primary-600 hover:text-primary-900 font-medium mr-4">
-            Download Template
-        </a>
-
-        <!-- Export -->
-        <a href="{{ route('clients.export') }}" class="inline-flex items-center justify-center rounded-md bg-bg-card px-3 py-2 text-sm font-semibold text-text-main shadow-sm ring-1 ring-inset ring-line hover:bg-gray-50">
-            <svg class="-ml-0.5 mr-1.5 h-5 w-5 text-text-secondary" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                <path fill-rule="evenodd" d="M4.5 2A1.5 1.5 0 003 3.5v13A1.5 1.5 0 004.5 18h11a1.5 1.5 0 001.5-1.5V6.621a1.5 1.5 0 00-.44-1.06l-4.12-4.122A1.5 1.5 0 0011.378 2H4.5zm2.25 8.5a.75.75 0 000 1.5h6.5a.75.75 0 000-1.5h-6.5zm0 3a.75.75 0 000 1.5h6.5a.75.75 0 000-1.5h-6.5z" clip-rule="evenodd" />
-            </svg>
-            Export Excel
-        </a>
-
-        <!-- Import Form -->
-        <form action="{{ route('clients.import.preview') }}" method="POST" enctype="multipart/form-data" class="flex items-center space-x-2">
-            @csrf
-            <input type="file" name="file" class="block w-full text-sm text-slate-500
-                file:mr-4 file:py-2 file:px-4
-                file:rounded-full file:border-0
-                file:text-sm file:font-semibold
-                file:bg-primary-50 file:text-primary-700
-                hover:file:bg-primary-100
-            " required>
-            <button type="submit" class="inline-flex items-center rounded-md bg-bg-card px-3 py-2 text-sm font-semibold text-text-main shadow-sm ring-1 ring-inset ring-line hover:bg-gray-50">
-                Preview import
+    <!-- Import/Export & Actions: tucked into one menu -->
+    <div class="mb-4 flex justify-end" x-data="{ open: false }" @click.outside="open = false" @keydown.escape.window="open = false">
+        <div class="relative">
+            <button type="button" @click="open = !open" :aria-expanded="open" class="cd-btn-ghost">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+                Import / Export
+                <svg class="h-4 w-4 opacity-60" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
             </button>
-        </form>
-
-        <!-- Bulk Delete Button -->
-        <button onclick="submitBulkDelete()" class="inline-flex items-center rounded-md bg-red-50 px-3 py-2 text-sm font-semibold text-red-600 shadow-sm ring-1 ring-inset ring-red-100 hover:bg-red-100">
-            <svg class="-ml-0.5 mr-1.5 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-            </svg>
-            Delete Selected (this page)
-        </button>
+            <div x-show="open" x-cloak x-transition.opacity class="cd-menu absolute right-0 z-30 mt-2 w-80">
+                <a href="{{ route('clients.export') }}" class="cd-menu__item">Export all clients to Excel</a>
+                <a href="{{ route('clients.template') }}" class="cd-menu__item">Download import template</a>
+                <form action="{{ route('clients.import.preview') }}" method="POST" enctype="multipart/form-data" class="cd-menu__form">
+                    @csrf
+                    <label class="cd-menu__label">Import from Excel</label>
+                    <input type="file" name="file" required class="block w-full text-xs text-slate-600 file:mr-2 file:rounded-md file:border-0 file:bg-primary-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-primary-700">
+                    <button type="submit" class="cd-btn-ghost mt-2 w-full justify-center">Preview import</button>
+                </form>
+                <button type="button" onclick="submitBulkDelete()" class="cd-menu__item cd-menu__item--danger">Delete ticked clients (this page)</button>
+            </div>
+        </div>
     </div>
     @endcan
 
