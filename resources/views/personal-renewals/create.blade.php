@@ -43,6 +43,13 @@
         </div>
 
         <div>
+            <label for="remind_time" class="block text-sm font-medium text-text-main">Remind me at (time)</label>
+            <input type="time" name="remind_time" id="remind_time" value="{{ old('remind_time') }}" class="mt-1 block w-full rounded-md border-line bg-bg-body text-text-main shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+            <p class="mt-1 text-xs text-text-muted">You get it on WhatsApp on the due date at this time (9:00 AM if empty). Renewals and payments also get a heads-up 3 days before.</p>
+        </div>
+
+
+        <div>
             <label for="frequency" class="block text-sm font-medium text-text-main">Frequency (Optional)</label>
             <select name="frequency" id="frequency" class="mt-1 block w-full rounded-md border-line bg-bg-body text-text-main shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
                 <option value="">One Time</option>

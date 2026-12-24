@@ -114,12 +114,12 @@ Possible JSON shapes (use null for anything not given):
 {"intent":"complete_task","task":"words or task number"}
 {"intent":"list_tasks","scope":"today|overdue|week|high|all"}
 {"intent":"add_meeting","title":"purpose","client":"name|null","start":"YYYY-MM-DD HH:MM","minutes":60,"location":"null or place/link"}
-{"intent":"add_reminder","title":"what to renew/pay/do","due_date":"YYYY-MM-DD","amount":null}
+{"intent":"add_reminder","title":"what to renew/pay/do","due_date":"YYYY-MM-DD","time":"HH:MM|null","amount":null}
 {"intent":"add_note","client":"name","text":"the note"}
 {"intent":"add_bill","client":"name","amount":15000,"description":"what the fee is for"}
 {"intent":"query","topic":"today|week|meetings|client|filings|renewals","client":"name|null"}
 {"intent":"unknown"}
-Meeting without a time: use 11:00. Reminder = personal renewal/payment the person must remember (DSC, insurance, rent...). Note = information to keep on a client's file. Bill = fee to invoice a client.
+Meeting without a time: use 11:00. Reminder = anything the person asks to be reminded of (call someone, renew DSC, pay rent...); put the clock time in "time" when given ("5 pm" = 17:00, "in 2 hours" = now + 2h). Note = information to keep on a client's file. Bill = fee to invoice a client.
 SYS;
         $res = $this->ai->write($system, $text);
         if (! $res['ok']) {
@@ -208,10 +208,15 @@ SYS;
                     return ['What and when? e.g. _remind me 25 Dec renew DSC of Shah_', 'add_reminder', 'error', []];
                 }
 
-                return $ask(['intent' => 'add_reminder', 'title' => Str::limit($title, 180, ''), 'due_date' => $due->toDateString(), 'amount' => is_numeric($i['amount'] ?? null) ? (float) $i['amount'] : 0],
-                    WaFormat::title('⏰', 'New reminder')."\n".WaFormat::fields(['What' => $title, 'Due' => $due->format('D, j M Y'),
+                $time = preg_match('/^([01]?\d|2[0-3]):([0-5]\d)/', (string) ($i['time'] ?? ''), $tm) ? sprintf('%02d:%02d', $tm[1], $tm[2]) : null;
+                if ($time === null && $due->isToday()) {
+                    $time = Carbon::now($this->tz())->addHour()->format('H:00'); // "remind me today …" without a time: next full hour
+                }
+
+                return $ask(['intent' => 'add_reminder', 'title' => Str::limit($title, 180, ''), 'due_date' => $due->toDateString(), 'remind_time' => $time, 'amount' => is_numeric($i['amount'] ?? null) ? (float) $i['amount'] : 0],
+                    WaFormat::title('⏰', 'New reminder')."\n".WaFormat::fields(['What' => $title, 'When' => $due->format('D, j M Y').' · '.Carbon::createFromFormat('H:i', $time ?? '09:00')->format('g:i A'),
                         'Amount' => is_numeric($i['amount'] ?? null) && $i['amount'] > 0 ? '₹'.number_format((float) $i['amount']) : null])
-                    ."\n_It will appear in your morning summary in the week it falls due._");
+                    ."\n_I'll message you here at that time._");
 
             case 'add_note':
                 $client = $this->findClient($user, $i['client'] ?? null);
@@ -275,10 +280,10 @@ SYS;
                 return ['📅 Meeting saved: *'.$m->title.'* · '.$start->format('D, j M · g:i A')."\nYou'll get a reminder 1 hour before.", 'add_meeting', 'saved', ['meeting', $m->id]];
 
             case 'add_reminder':
-                $r = PersonalRenewal::create(['title' => $a['title'], 'category' => 'Other', 'due_date' => $a['due_date'], 'amount' => $a['amount'] ?? 0,
+                $r = PersonalRenewal::create(['title' => $a['title'], 'category' => 'Other', 'due_date' => $a['due_date'], 'remind_time' => $a['remind_time'] ?? null, 'amount' => $a['amount'] ?? 0,
                     'status' => PersonalRenewal::STATUS_PENDING, 'user_id' => $user->id, 'notes' => 'Added from WhatsApp']);
 
-                return ['⏰ Reminder saved: *'.$r->title.'* · '.Carbon::parse($a['due_date'])->format('j M Y'), 'add_reminder', 'saved', ['renewal', $r->id]];
+                return ['⏰ Reminder saved: *'.$r->title.'* · '.Carbon::parse($a['due_date'])->format('j M Y').' at '.Carbon::createFromFormat('H:i', $r->remind_time ?: '09:00')->format('g:i A')."\nI'll message you here then.", 'add_reminder', 'saved', ['renewal', $r->id]];
 
             case 'add_note':
                 $c = Client::query()->find($a['client_id']);

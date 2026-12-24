@@ -66,6 +66,7 @@ class PersonalRenewalController extends Controller
             'title' => 'required|string|max:255',
             'category' => 'required|in:LIC,Loan,Medical,Other',
             'due_date' => 'required|date',
+            'remind_time' => ['nullable', 'regex:/^([01]\\d|2[0-3]):[0-5]\\d$/'],
             'amount' => 'required|numeric|min:0',
             'frequency' => 'nullable|string',
             'notes' => 'nullable|string',
@@ -84,7 +85,7 @@ class PersonalRenewalController extends Controller
         $renewal = PersonalRenewal::create($validated);
 
         if ($request->expectsJson()) {
-            return response()->json(['ok' => true, 'message' => 'Reminder saved for '.$renewal->due_date->format('D, j M').'.']);
+            return response()->json(['ok' => true, 'message' => 'Reminder saved for '.$renewal->due_date->format('D, j M').' at '.\Illuminate\Support\Carbon::createFromFormat('H:i', $renewal->remind_time ?: '09:00')->format('g:i A').'. You will get it on WhatsApp.']);
         }
 
 
@@ -112,6 +113,7 @@ class PersonalRenewalController extends Controller
             'title' => 'required|string|max:255',
             'category' => 'required|in:LIC,Loan,Medical,Other',
             'due_date' => 'required|date',
+            'remind_time' => ['nullable', 'regex:/^([01]\\d|2[0-3]):[0-5]\\d$/'],
             'amount' => 'required|numeric|min:0',
             'frequency' => 'nullable|string',
             'status' => 'required|in:' . implode(',', [PersonalRenewal::STATUS_PENDING, PersonalRenewal::STATUS_PAID]),
@@ -128,8 +130,16 @@ class PersonalRenewalController extends Controller
             $validated['document_path'] = $path;
         }
 
+        // Changing the date or time re-arms the reminder.
+        if ($personalRenewal->due_date?->toDateString() !== \Illuminate\Support\Carbon::parse($validated['due_date'])->toDateString()
+            || (string) $personalRenewal->remind_time !== (string) ($validated['remind_time'] ?? '')) {
+            $validated['reminded_at'] = null;
+            $validated['pre_reminded_at'] = null;
+        }
+
         $originalStatus = $personalRenewal->status;
-        $personalRenewal->update($validated);
+        $personalRenewal->forceFill(array_intersect_key($validated, array_flip(['reminded_at', 'pre_reminded_at'])));
+        $personalRenewal->update(array_diff_key($validated, array_flip(['reminded_at', 'pre_reminded_at'])));
 
         // Auto-create next renewal if recurring and marked as Paid
         if ($originalStatus !== PersonalRenewal::STATUS_PAID && $validated['status'] === PersonalRenewal::STATUS_PAID && !empty($personalRenewal->frequency)) {
