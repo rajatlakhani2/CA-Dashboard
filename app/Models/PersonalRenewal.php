@@ -16,6 +16,7 @@ class PersonalRenewal extends Model
         'title',
         'category',
         'due_date',
+        'remind_time',
         'amount',
         'frequency',
         'status',
@@ -28,6 +29,8 @@ class PersonalRenewal extends Model
     protected $casts = [
         'due_date' => 'date',
         'expiry_date' => 'date',
+        'reminded_at' => 'datetime',
+        'pre_reminded_at' => 'datetime',
     ];
 
     public function user()

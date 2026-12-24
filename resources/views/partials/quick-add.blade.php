@@ -117,9 +117,11 @@
                 <input id="qa-r-title" class="qa-input" x-model="reminder.title" required maxlength="255" placeholder="e.g. Pay LIC premium, call bank manager">
                 <label class="qa-label" for="qa-r-date">On <span class="qa-req">*</span></label>
                 <input id="qa-r-date" type="date" class="qa-input" x-model="reminder.due_date" required>
+                <label class="qa-label" for="qa-r-time">At</label>
+                <input id="qa-r-time" type="time" class="qa-input" x-model="reminder.remind_time">
                 <label class="qa-label" for="qa-r-notes">Notes</label>
                 <textarea id="qa-r-notes" class="qa-input qa-textarea" x-model="reminder.notes" rows="2"></textarea>
-                <p class="qa-hint">Private to you. Shown in Personal Renewals with the usual reminders.</p>
+                <p class="qa-hint">Private to you. Sent to your WhatsApp on the day at this time (9:00 AM if empty).</p>
                 <button type="submit" class="qa-submit" :disabled="saving"><span x-text="saving ? 'Saving…' : 'Save reminder'"></span></button>
             </form>
 
@@ -152,7 +154,7 @@ function cdQuickAdd() {
     const blank = (date) => ({
         task: { title: '', client_id: '', assigned_to: '', due_date: date, priority: 'Auto' },
         meeting: { client_id: '', title: '', date: date, start_time: '11:00', end_time: '12:00', location: '', remind_minutes: '30', user_id: '', notes: '', whatsapp_client: true },
-        reminder: { title: '', due_date: date, notes: '', category: 'Other', amount: 0 },
+        reminder: { title: '', due_date: date, remind_time: '', notes: '', category: 'Other', amount: 0 },
         leave: { leave_date: date, reason: '', informed_at: today() },
     });
     return {

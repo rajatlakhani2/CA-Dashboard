@@ -2,38 +2,18 @@
 
 namespace App\Console\Commands;
 
-use App\Models\PersonalRenewal;
+use App\Services\Reminders\PersonalReminderService;
 use Illuminate\Console\Command;
 
 class SendRenewalReminders extends Command
 {
-    /**
-     * The name and signature of the console command.
-     *
-     * @var string
-     */
     protected $signature = 'reminders:personal-renewals';
-    protected $description = 'Send email reminders for personal renewals due in 3 days';
+    protected $description = 'Send personal reminders on WhatsApp/push/email: on the day at the set time, and 3 days before for renewals';
 
-    public function handle()
+    public function handle(PersonalReminderService $service): int
     {
-        $targetDate = now()->addDays(3)->toDateString();
+        $this->info('Personal reminders sent: '.$service->sendDue());
 
-        $renewals = PersonalRenewal::whereDate('due_date', $targetDate)
-            ->where('status', PersonalRenewal::STATUS_PENDING)
-            ->with('user')
-            ->get();
-
-        $this->info("Found " . $renewals->count() . " renewals due on {$targetDate}.");
-
-        foreach ($renewals as $renewal) {
-            // Assuming user has email. If renewal->user_id is hardcoded to 1, fetch that user.
-            $user = $renewal->user ?? \App\Models\User::find(1);
-
-            if ($user && $user->email) {
-                \Illuminate\Support\Facades\Mail::to($user->email)->send(new \App\Mail\PersonalRenewalReminder($renewal));
-                $this->info("Sent reminder for {$renewal->title} to {$user->email}");
-            }
-        }
+        return self::SUCCESS;
     }
 }

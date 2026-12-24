@@ -19,7 +19,7 @@ Schedule::command('anomaly:scan')->dailyAt('06:30');
 Schedule::command('compliance:score-risk')->dailyAt('06:45');
 Schedule::command('services:generate-dues')->daily();
 Schedule::command('services:notify-dues')->dailyAt('09:00');
-Schedule::command('reminders:personal-renewals')->dailyAt('08:00');
+Schedule::command('reminders:personal-renewals')->everyMinute()->withoutOverlapping(5);
 Schedule::command('push:due-tomorrow')->dailyAt('08:30')->withoutOverlapping();
 
 try {
