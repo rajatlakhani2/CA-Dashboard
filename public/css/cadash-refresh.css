@@ -135,3 +135,18 @@ main table tbody td { border-color: var(--cd-border); }
     .executive-summary__header { flex-direction: column !important; align-items: stretch !important; }
     .executive-summary__header > div:last-child { justify-content: flex-start; }
 }
+
+/* ---------- Phone fixes found in the full-page test (Dec 2026) ---------- */
+@media (max-width: 767px) {
+    /* tab rows that ran off the screen: scroll sideways instead */
+    main :is(div, nav):has(> .ib-tab), main :is(div, nav):has(> .tab-btn), main :is(div, nav):has(> .te-pill),
+    main nav:has(> a.border-transparent), main nav:has(> button.border-transparent) {
+        flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; max-width: 100%;
+    }
+    main .ib-tab, main .tab-btn, main .te-pill { flex: 0 0 auto; white-space: nowrap; }
+    /* search / filter rows wrap onto a second line */
+    main form.flex:not(.flex-col) { flex-wrap: wrap; }
+    main form.flex:not(.flex-col) > input:not([type=checkbox]):not([type=radio]):not([type=hidden]) { flex: 1 1 160px; min-width: 0; }
+    main select, main input, main textarea { max-width: 100%; }
+    main .grid > *, main .flex > * { min-width: 0; }
+}

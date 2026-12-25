@@ -150,7 +150,7 @@
             if ($mod('billing')) {
                 $items[] = $item('Billing Queue', route('billing.index'), 'billing-queue', $on('billing.*'));
             }
-            if ($mod('invoices') || $user?->canViewPortfolioInvoices()) {
+            if ($user?->canViewPortfolioInvoices()) {
                 $items[] = $item($user?->isAssociate() ? 'My Client Invoices' : 'Invoices', route('invoices.index'), 'invoices', $on('invoices.*'), 'nav-invoices');
             }
             if ($mod('payments') && $canManageFirm) {
