@@ -11,6 +11,15 @@
 
 @section('content')
 <div class="mx-auto max-w-7xl space-y-4">
+    @if($accounts->isNotEmpty())
+    @php $mc = $counts ?? \App\Services\Mail\MailTracker::counts(); @endphp
+    <div class="ho ho--flat"><div class="ho-tiles">
+        <a href="{{ route('mail.index', ['view' => 'action']) }}" class="ho-tile ho-tile--overdue {{ $mc['action'] ? '' : 'is-zero' }}"><span class="ho-tile__num">{{ $mc['action'] }}</span><span class="ho-tile__label">Need action</span></a>
+        <a href="{{ route('mail.index', ['view' => 'notices']) }}" class="ho-tile ho-tile--today {{ $mc['notices'] ? '' : 'is-zero' }}"><span class="ho-tile__num">{{ $mc['notices'] }}</span><span class="ho-tile__label">Govt notices</span></a>
+        <a href="{{ route('mail.index', ['view' => 'awaiting']) }}" class="ho-tile ho-tile--week"><span class="ho-tile__num">{{ $mc['awaiting'] }}</span><span class="ho-tile__label">Awaiting reply</span></a>
+        <a href="{{ route('mail.index', ['view' => 'inbox']) }}" class="ho-tile ho-tile--done"><span class="ho-tile__num">{{ $mc['new'] }}</span><span class="ho-tile__label">New mails</span></a>
+    </div></div>
+    @endif
     @include('mail._tabs')
 
     @if($accounts->isEmpty())

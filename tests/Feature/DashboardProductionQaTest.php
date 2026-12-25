@@ -50,7 +50,7 @@ class DashboardProductionQaTest extends TestCase
         $this->actingAs($user)
             ->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('Executive Summary', false);
+            ->assertSee('More details', false);
     }
 
     /** TC-002 Invalid workspace — login page does not crash */

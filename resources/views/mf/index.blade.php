@@ -18,7 +18,7 @@
             <p class="mt-1">Go to <a class="font-semibold underline" href="{{ route('mf.settings') }}">Bills &amp; upload</a> and upload the Prudent file (<b>prudent-commission-….csv.gz</b> in your Downloads), or a month's “Commission Deal Slip” CSV.</p>
         </section>
     @else
-    <section class="grid grid-cols-2 gap-3 md:grid-cols-4">
+    <section class="cd-kpis grid grid-cols-2 gap-3 md:grid-cols-4">
         <div class="rounded-2xl border border-slate-200 bg-white p-4">
             <p class="text-xs font-semibold text-slate-500">AUM earning trail · {{ $latest['month']->format('M Y') }} bill</p>
             <p class="mt-1 text-2xl font-bold text-slate-900">₹{{ $lakh($latest['aum']) }}</p>
@@ -40,6 +40,10 @@
             <p class="text-xs text-slate-500">{{ $billCount }} bills · {{ $clientCount }} clients @if($missing)<a href="{{ route('mf.controls') }}#c-missing" class="font-semibold text-rose-700">· {{ count($missing) }} months without a bill</a>@endif</p>
         </div>
     </section>
+
+    <x-cd-bar-chart title="Net commission by bill month" color="#188754"
+        :items="$months->take(-24)->map(fn ($m) => ['label' => $m['month']->format('M y'), 'value' => (float) $m['net'], 'tip' => $m['month']->format('M Y').': ₹'.number_format($m['net'], 0).' net · AUM ₹'.number_format($m['aum'] / 100000, 2).' L'])->values()->all()"
+        note="Last 24 bills. Hover a bar for AUM." />
 
     <section class="rounded-2xl border border-slate-200 bg-white">
         <h2 class="border-b border-slate-100 p-4 text-base font-bold text-slate-900">Year-wise</h2>

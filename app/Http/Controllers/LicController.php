@@ -115,6 +115,8 @@ class LicController extends Controller
                 'bonus_unallocated' => round($bills->sum('bonus_unallocated'), 2),
                 'first_bill' => $bills->min('bill_month'), 'last_bill' => $bills->max('bill_month')],
             'asOf' => Carbon::today(),
+            'monthly' => $bills->groupBy(fn ($b) => Carbon::parse($b->bill_month)->format('Y-m'))->sortKeys()->take(-24)
+                ->map(fn ($g, $k) => ['label' => Carbon::parse($k.'-01')->format('M y'), 'value' => round((float) $g->sum('total_commission'), 2)])->values()->all(),
         ]);
     }
 

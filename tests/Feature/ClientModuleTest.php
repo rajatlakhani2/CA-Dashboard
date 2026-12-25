@@ -308,7 +308,7 @@ class ClientModuleTest extends TestCase
         $response->assertStatus(200);
 
         // 3. Verify executive summary layout and calendar payload include the due
-        $response->assertSee('Executive Summary');
+        $response->assertSee('More details');
         $response->assertSee('At a glance');
         $response->assertSee('Schedule &amp; Deadlines', false);
         $response->assertSee('Dash Client A', false);

@@ -20,11 +20,21 @@
         </div>
         @can('create', App\Models\Task::class)
         <a href="{{ route('tasks.create') }}"
-            class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-indigo-700 transition-colors shrink-0">
+            class="hidden md:inline-flex items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-indigo-700 transition-colors shrink-0">
             <span class="text-base leading-none">+</span> Create Task
         </a>
         @endcan
     </div>
+
+    @isset($chips)
+    @php $cur = request('due', request('status') ? 'status' : 'all'); @endphp
+    <nav class="tk-chips" aria-label="Quick filters">
+        <a href="{{ route('tasks.index', ['view' => $view]) }}" class="tk-chip {{ $cur === 'all' ? 'is-on' : '' }}">All open <b>{{ $chips['open'] }}</b></a>
+        <a href="{{ route('tasks.index', ['view' => $view, 'due' => 'overdue']) }}" class="tk-chip tk-chip--red {{ $cur === 'overdue' ? 'is-on' : '' }}">Overdue <b>{{ $chips['overdue'] }}</b></a>
+        <a href="{{ route('tasks.index', ['view' => $view, 'due' => 'due_today']) }}" class="tk-chip tk-chip--amber {{ $cur === 'due_today' ? 'is-on' : '' }}">Due today <b>{{ $chips['due_today'] }}</b></a>
+        <a href="{{ route('tasks.index', ['view' => $view, 'due' => 'next_7']) }}" class="tk-chip tk-chip--blue {{ $cur === 'next_7' ? 'is-on' : '' }}">Next 7 days <b>{{ $chips['next_7'] }}</b></a>
+    </nav>
+    @endisset
 
     <form method="GET" action="{{ route('tasks.index') }}" class="flex flex-col sm:flex-row gap-2 sm:items-center">
         <input type="hidden" name="view" value="{{ $view }}">

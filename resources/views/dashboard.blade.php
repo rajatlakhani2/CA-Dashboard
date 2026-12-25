@@ -330,14 +330,14 @@
 
     @include('dashboard.partials.onboarding-banner')
 
+    @include('dashboard.partials.home-overview')
+
     <div id="dashboard-mission-sortable">
         @include('dashboard.partials.mission-control')
     </div>
 
     <div class="flex flex-wrap items-center justify-end gap-3 -mb-2">
-        <p class="text-xs text-gray-400" title="If this does not say tabs-v2, the server still has an old dashboard file">
-            Build: {{ $dashboardBuildId ?? 'unknown' }}
-        </p>
+
         <button type="button" data-dashboard-report-issue class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 underline">
             Report technical issue
         </button>

@@ -13,9 +13,8 @@
 <section class="mission-control executive-summary executive-summary--customizable w-full" aria-label="Executive summary" data-demo-tour="mission-control">
     <div class="mission-control__panel executive-summary__header mb-3">
         <div class="min-w-0 flex-1">
-            <p class="mission-control__eyebrow">Executive Summary</p>
-            <h2 class="mission-control__heading text-xl sm:text-2xl">{{ $mc['greeting'] ?? 'Welcome' }}</h2>
-            <p class="text-xs text-[var(--premium-muted)]">{{ now()->format('l, d M Y') }} · {{ \App\Support\Branding::dashboardName() }}</p>
+            <h3 class="mc-more">More details</h3>
+            <p class="mc-more__hint">Drag cards to reorder, tap ▼ to fold away what you don't need.</p>
         </div>
         <div class="flex flex-wrap items-center gap-3 shrink-0">
             @push('header_tools')

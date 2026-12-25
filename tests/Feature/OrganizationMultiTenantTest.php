@@ -29,7 +29,7 @@ class OrganizationMultiTenantTest extends TestCase
         $response = $this->actingAs($user)->get(route('dashboard'));
 
         $response->assertOk();
-        $response->assertSee('Executive Summary', false);
+        $response->assertSee('More details', false);
         $response->assertSee('data-dashboard-widget="exec-kpis"', false);
     }
 
