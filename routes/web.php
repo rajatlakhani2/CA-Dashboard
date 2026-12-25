@@ -31,6 +31,10 @@ Route::get('/', function () {
     return response()->view('public.landing');
 })->name('landing');
 
+// Fetched by the Tally Helper setup on a laptop; only through the expiring link written into the setup file.
+Route::get('/tools/tally-helper/package', [\App\Http\Controllers\TallyHelperController::class, 'packageFile'])
+    ->middleware(['signed:relative', 'throttle:20,1'])->name('tools.tally-helper.package');
+
 require __DIR__ . '/portal.php';
 
 Route::middleware([
@@ -102,14 +106,9 @@ Route::middleware([
         ->middleware('module:dashboard')
         ->name('dashboard');
 
-    // Tools: Financials from TB (embedded Streamlit app)
-    Route::get('/tools/financials', function () {
-        abort_unless(config('services.fs_tool.enabled'), 404);
-
-        return view('tools.financials', [
-            'toolUrl' => rtrim((string) config('services.fs_tool.url'), '/'),
-        ]);
-    })->name('tools.financials');
+    // Tools: Financials from TB (runs on the user's laptop through the Tally Helper)
+    Route::get('/tools/financials', [\App\Http\Controllers\TallyHelperController::class, 'show'])->name('tools.financials');
+    Route::get('/tools/financials/tally-helper', [\App\Http\Controllers\TallyHelperController::class, 'setup'])->name('tools.tally-helper');
 
     require __DIR__ . '/modules/operations.php';
     require __DIR__ . '/modules/clients.php';
