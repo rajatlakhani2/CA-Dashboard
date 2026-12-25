@@ -166,7 +166,7 @@ Clients
             <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0 flex-1">
                     <a href="{{ route('clients.show', $client) }}" class="text-base font-bold text-gray-900 hover:text-indigo-600 truncate block">{{ $client->name }}</a>
-                    <p class="text-xs text-gray-500 truncate">Mgr: {{ $client->manager?->name ?? '—' }}</p>
+                    @if($client->manager)<p class="text-xs text-gray-500 truncate">Manager: {{ $client->manager->name }}</p>@endif
                 </div>
                 <span class="shrink-0 text-lg font-black {{ $h['tone'] === 'green' ? 'text-emerald-600' : ($h['tone'] === 'amber' ? 'text-amber-600' : 'text-rose-600') }}">{{ $h['score'] }}</span>
             </div>

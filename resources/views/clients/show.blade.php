@@ -30,35 +30,30 @@
     {{-- Client actions (were squeezed into the page title bar) --}}
     <div class="flex flex-wrap items-center gap-2 sm:gap-3">
         @include('clients.partials.whatsapp-quick-actions', ['client' => $client])
-        <div class="flex rounded-md shadow-sm">
-            @if(auth()->user()?->hasRole('partner', 'manager'))
-            <a href="{{ route('ledger.show', $client) }}" class="relative inline-flex items-center rounded-l-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus:z-10">
-                Client Ledger
-            </a>
-            @endif
-            <a href="{{ route('onboarding.show', $client) }}" class="relative -ml-px inline-flex items-center bg-white px-3 py-2 text-sm font-semibold text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus:z-10 {{ auth()->user()?->hasRole('partner', 'manager') ? '' : 'rounded-l-md' }}">
-                Onboarding
-            </a>
-            @if(auth()->user()?->hasRole('partner', 'manager'))
-            <a href="{{ route('dscs.index', ['search' => $client->name]) }}" class="relative -ml-px inline-flex items-center rounded-r-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus:z-10">
-                DSCs
-            </a>
-            @endif
-        </div>
         @can('create', App\Models\Invoice::class)
-        <a href="{{ route('invoices.create', ['client_id' => $client->id]) }}" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 rounded-md text-sm font-semibold shadow-sm">
-            + New Invoice
-        </a>
+        <a href="{{ route('invoices.create', ['client_id' => $client->id]) }}" class="cd-btn-primary">+ New invoice</a>
         @endcan
-        <a href="{{ route('clients.edit', $client) }}" class="bg-white text-gray-700 hover:bg-gray-50 border border-gray-300 px-3 py-2 rounded-md text-sm font-semibold shadow-sm">
-            Edit Profile
-        </a>
-        @if(auth()->user()?->managesFirmModules())
-        <form method="POST" action="{{ route('clients.portal-link', $client) }}" class="inline">
-            @csrf
-            <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-md text-sm font-semibold shadow-sm">Portal link</button>
-        </form>
-        @endif
+        <a href="{{ route('clients.edit', $client) }}" class="cd-btn-ghost">Edit profile</a>
+        <div class="relative" x-data="{ more: false }" @click.outside="more = false" @keydown.escape.window="more = false">
+            <button type="button" class="cd-btn-ghost" @click="more = !more" :aria-expanded="more">More
+                <svg class="h-4 w-4 opacity-60" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div x-show="more" x-cloak x-transition.opacity class="cd-menu absolute left-0 z-30 mt-2 w-56">
+                @if(auth()->user()?->hasRole('partner', 'manager'))
+                <a href="{{ route('ledger.show', $client) }}" class="cd-menu__item">Client ledger</a>
+                @endif
+                <a href="{{ route('onboarding.show', $client) }}" class="cd-menu__item">Onboarding checklist</a>
+                @if(auth()->user()?->hasRole('partner', 'manager'))
+                <a href="{{ route('dscs.index', ['search' => $client->name]) }}" class="cd-menu__item">DSCs</a>
+                @endif
+                @if(auth()->user()?->managesFirmModules())
+                <form method="POST" action="{{ route('clients.portal-link', $client) }}">
+                    @csrf
+                    <button type="submit" class="cd-menu__item">Create client portal link</button>
+                </form>
+                @endif
+            </div>
+        </div>
     </div>
 
     @if(session('portal_url'))
@@ -97,11 +92,7 @@
             <p class="text-xs font-bold uppercase tracking-wider text-slate-400">PAN</p>
             <p class="mt-0.5 text-sm font-semibold text-slate-900 truncate">{{ $client->pan }}</p>
         </div>
-        <div class="px-4 py-3 sm:flex-1 min-w-0">
-            <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Manager</p>
-            <p class="mt-0.5 text-sm font-semibold text-slate-900 truncate">{{ $client->manager->name ?? 'Unassigned' }}</p>
-        </div>
-        @if($canViewClientFinance)
+        @if($canViewClientFinance && ! $canManageFirm)
         <div class="px-4 py-3 sm:flex-1 min-w-0">
             <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Outstanding</p>
             @if($canManageFirm)
@@ -122,19 +113,6 @@
             <p class="mt-0.5 text-sm text-slate-500">None pending</p>
             @endif
         </div>
-        @if($canViewClientFinance)
-        <div class="px-4 py-3 sm:flex-1 min-w-0">
-            <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Last invoice</p>
-            @if($lastInvoice)
-            <a href="{{ route('invoices.show', $lastInvoice) }}" class="mt-0.5 block text-sm font-semibold text-slate-900 hover:text-indigo-600 truncate">{{ $lastInvoice->invoice_number }}</a>
-            <p class="text-xs text-slate-500">₹ {{ number_format($lastInvoice->total_amount, 2) }}
-                @include('partials.status-badge', ['status' => $lastInvoice->status, 'class' => 'ml-1'])
-            </p>
-            @else
-            <p class="mt-0.5 text-sm text-slate-500">No invoices yet</p>
-            @endif
-        </div>
-        @endif
         <div class="px-4 py-3 sm:flex-1 min-w-0">
             <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Active tasks</p>
             <p class="mt-0.5 text-sm font-semibold text-slate-900">{{ $activeTasks->count() }}</p>

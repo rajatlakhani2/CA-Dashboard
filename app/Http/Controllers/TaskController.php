@@ -40,6 +40,18 @@ class TaskController extends Controller
         $query = Task::with(['client', 'assignee']);
         $this->scopeVisibleTasks($query, $request->user());
 
+        // Counts for the quick-filter chips at the top of the page
+        $base = Task::query();
+        $this->scopeVisibleTasks($base, $request->user());
+        $todayStr = now()->toDateString();
+        $openQ = fn () => (clone $base)->whereNotIn('status', Task::TERMINAL_STATUSES);
+        $chips = [
+            'open' => $openQ()->count(),
+            'overdue' => $openQ()->whereDate('due_date', '<', $todayStr)->count(),
+            'due_today' => $openQ()->whereDate('due_date', $todayStr)->count(),
+            'next_7' => $openQ()->whereDate('due_date', '>', $todayStr)->whereDate('due_date', '<=', now()->addDays(7)->toDateString())->count(),
+        ];
+
         if ($request->filled('q')) {
             $term = '%'.$request->string('q')->trim().'%';
             $query->where(function (Builder $query) use ($term) {
@@ -97,7 +109,7 @@ class TaskController extends Controller
 
         $users = $this->assignableUsers($request->user())->get();
 
-        return view('tasks.index', compact('tasks', 'users', 'view'));
+        return view('tasks.index', compact('tasks', 'users', 'view', 'chips'));
     }
 
     public function create(Request $request)

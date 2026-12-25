@@ -73,8 +73,8 @@ class DashboardNavigationTest extends TestCase
         $response->assertOk();
         $response->assertSee('Finance', false);
         $response->assertSee('Total billed', false);
-        $response->assertDontSee('+ New Invoice', false);
-        $response->assertDontSee('Client Ledger', false);
+        $response->assertDontSee('+ New invoice', false);
+        $response->assertDontSee('Client ledger', false);
     }
 
     public function test_staff_client_show_hides_finance_summary_and_invoices(): void

@@ -56,7 +56,7 @@
     </form>
 
     {{-- headline numbers --}}
-    <section class="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
+    <section class="cd-kpis grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
         @foreach([
             ['Premium paid', '₹'.$inr($sum['premium']), $sum['paid'].' instalments'],
             ['Commission', '₹'.$inr($sum['commission'], 2), 'First-year ₹'.$inr($sum['fy_commission']).' · Renewal ₹'.$inr($sum['renewal_commission'])],
@@ -78,6 +78,8 @@
     @endif
 
     {{-- client-wise --}}
+    <x-cd-bar-chart title="Commission by bill month" color="#1b2a4a" :items="$monthly ?? []" note="Total commission on each LIC bill, last 24 months." />
+
     <section class="rounded-2xl border border-slate-200 bg-white">
         <h2 class="border-b border-slate-100 px-4 py-3 text-base font-bold text-slate-900">Client-wise <span class="text-sm font-normal text-slate-500">· click a name for every instalment</span></h2>
         <div class="overflow-x-auto">
