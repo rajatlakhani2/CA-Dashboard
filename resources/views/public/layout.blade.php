@@ -85,6 +85,7 @@
                         <li><a href="{{ $sec('how') }}">How it works</a></li>
                         <li><a href="{{ $sec('security') }}">Security</a></li>
                         <li><a href="{{ route('app.download') }}">Mobile app</a></li>
+                        <li><a href="https://vouchex.kuhu.org.in/" rel="noopener">VouchEx &ndash; GST accounting software</a></li>
                     </ul>
                 </div>
                 <div>
