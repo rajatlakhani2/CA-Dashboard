@@ -13,13 +13,13 @@
         <span class="rounded-full px-3 py-1 text-xs font-bold {{ $stCls[$quotation->status] ?? '' }}">{{ \App\Models\Quotation::STATUSES[$quotation->status] ?? $quotation->status }}</span>
         <span class="text-sm text-slate-500">{{ $quotation->client_name }} · ₹{{ \App\Support\IndianNumber::format($quotation->total_amount) }}</span>
         <div class="ml-auto flex flex-wrap gap-2">
+            <a href="{{ route('quotations.pdf', ['quotation' => $quotation, 'inline' => 1]) }}" target="_blank" rel="noopener" class="cd-btn-ghost">View PDF</a>
             <a href="{{ route('quotations.pdf', $quotation) }}" class="cd-btn-primary">Download PDF</a>
             <a href="{{ route('quotations.edit', $quotation) }}" class="cd-btn-ghost">Edit</a>
             <div class="relative" x-data="{ more: false }" @click.outside="more = false" @keydown.escape.window="more = false">
                 <button type="button" class="cd-btn-ghost" @click="more = !more" :aria-expanded="more">More
                     <svg class="h-4 w-4 opacity-60" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
                 <div x-show="more" x-cloak x-transition.opacity class="cd-menu absolute right-0 z-30 mt-2 w-60">
-                    <a href="{{ route('quotations.pdf', ['quotation' => $quotation, 'inline' => 1]) }}" target="_blank" class="cd-menu__item">Open PDF to print</a>
                     <a href="https://wa.me/?text={{ rawurlencode($waText) }}" target="_blank" rel="noopener" class="cd-menu__item">Share message on WhatsApp</a>
                     <a href="{{ route('quotations.create', ['copy' => $quotation->id]) }}" class="cd-menu__item">Copy as new quotation</a>
                     @foreach(\App\Models\Quotation::STATUSES as $k => $label)

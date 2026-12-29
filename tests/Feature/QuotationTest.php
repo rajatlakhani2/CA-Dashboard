@@ -109,7 +109,7 @@ class QuotationTest extends TestCase
         $this->actingAs($this->partner)->put(route('quotations.update', $q), $this->payload(['quotation_number' => $q->quotation_number, 'client_name' => 'Acme Infra Pvt Ltd',
             'items' => [['service' => 'Statutory Audit', 'billing' => 'Annual', 'amount' => '35000']]]))->assertRedirect();
         $this->assertSame(35000.0, $q->fresh()->total_amount);
-        $this->actingAs($this->partner)->get(route('quotations.index'))->assertOk()->assertSee($q->quotation_number);
+        $this->actingAs($this->partner)->get(route('quotations.index'))->assertOk()->assertSee($q->quotation_number)->assertSee('View PDF')->assertSee(route('quotations.show', $q), false);
     }
 
     public function test_staff_cannot_open_quotations_and_other_firms_cannot_see_them(): void
