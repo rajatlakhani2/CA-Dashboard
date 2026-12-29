@@ -51,7 +51,14 @@
                     <td class="px-4 py-2.5 text-slate-600">{{ \Illuminate\Support\Str::limit(collect($qt->items)->pluck('service')->implode(', '), 70) }}</td>
                     <td class="px-4 py-2.5 text-right font-semibold tabular-nums">{{ \App\Support\IndianNumber::format($qt->total_amount) }}</td>
                     <td class="px-4 py-2.5"><span class="rounded-full px-2 py-0.5 text-xs font-bold {{ $stCls[$qt->status] ?? '' }}">{{ \App\Models\Quotation::STATUSES[$qt->status] ?? $qt->status }}</span></td>
-                    <td class="px-4 py-2.5 text-right whitespace-nowrap"><a href="{{ route('quotations.pdf', $qt) }}" class="text-xs font-semibold text-slate-600 hover:underline">PDF</a></td>
+                    <td class="px-4 py-2.5 text-right whitespace-nowrap">
+                        <div class="inline-flex gap-1.5">
+                            <a href="{{ route('quotations.show', $qt) }}" class="qt-act qt-act--view" title="View quotation">👁 View</a>
+                            <a href="{{ route('quotations.pdf', ['quotation' => $qt, 'inline' => 1]) }}" target="_blank" rel="noopener" class="qt-act" title="Open the PDF in a new tab">View PDF</a>
+                            <a href="{{ route('quotations.pdf', $qt) }}" class="qt-act" title="Download PDF">⬇</a>
+                            <a href="{{ route('quotations.edit', $qt) }}" class="qt-act" title="Edit">Edit</a>
+                        </div>
+                    </td>
                 </tr>
             @endforeach
             </tbody>

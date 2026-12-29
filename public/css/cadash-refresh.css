@@ -326,3 +326,7 @@ textarea.qf-input { resize: vertical; }
 @media (max-width: 639px) { .qf-item { flex-wrap: wrap; } .qf-item__tools { flex-direction: row; margin-left: auto; } }
 .qd-sheet { max-width: 794px; margin: 0 auto; border: 1px solid var(--cd-border); border-radius: 6px; overflow: hidden; box-shadow: var(--cd-shadow-2); }
 @media (max-width: 767px) { .qd-sheet { overflow-x: auto; } .qd-sheet > .qd { min-width: 640px; } }
+.qt-act { display: inline-flex; align-items: center; padding: .3rem .6rem; border-radius: 8px; border: 1px solid var(--cd-border); background: var(--cd-surface); font-size: .75rem; font-weight: 600; color: var(--cd-text-2); }
+.qt-act:hover { background: var(--cd-surface-2); color: var(--cd-text); }
+.qt-act--view { background: #17284a; border-color: #17284a; color: #fff; }
+.qt-act--view:hover { background: #22365f; color: #fff; }
