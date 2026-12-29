@@ -286,3 +286,43 @@ main table tbody td { border-color: var(--cd-border); }
 .ho--flat { margin-bottom: 0; }
 .cd-chart__track { flex: 1; display: flex; align-items: flex-end; }
 .cd-chart__track .cd-chart__bar { width: 100%; }
+
+/* ---------- Quotations ---------- */
+.qf-card { background: var(--cd-surface); border: 1px solid var(--cd-border); border-radius: 14px; box-shadow: var(--cd-shadow-1); padding: 1.1rem 1.2rem; min-width: 0; }
+.qf-h { font-size: 1rem; font-weight: 700; color: var(--cd-text); margin-bottom: .8rem; }
+.qf-field { display: block; }
+.qf-field > span { display: block; margin-bottom: .3rem; font-size: .78rem; font-weight: 600; color: var(--cd-text-2); }
+.qf-input { width: 100%; border-radius: 9px; border: 1px solid var(--cd-border-strong, #cbd5e1); background: var(--cd-surface); color: var(--cd-text); padding: .5rem .65rem; font-size: .9rem; }
+.qf-input:focus { outline: none; border-color: var(--cd-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--cd-primary) 20%, transparent); }
+textarea.qf-input { resize: vertical; }
+.qf-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: .75rem; }
+.qf-group { border: 1px solid var(--cd-border); border-radius: 12px; padding: .5rem .75rem .65rem; min-width: 0; }
+.qf-group legend { padding: 0 .35rem; font-size: .8rem; font-weight: 700; color: #17284a; }
+[data-theme="dark"] .qf-group legend { color: #c7d2fe; }
+.qf-check { display: flex; align-items: flex-start; gap: .5rem; padding: .3rem .2rem; border-radius: 7px; font-size: .85rem; color: var(--cd-text); cursor: pointer; }
+.qf-check:hover { background: var(--cd-surface-2); }
+.qf-check input { margin-top: .2rem; border-radius: 4px; }
+.qf-check em { font-style: normal; font-size: .72rem; color: var(--cd-muted); margin-left: .25rem; }
+.qf-item { display: flex; gap: .6rem; align-items: flex-start; padding: .7rem; border: 1px solid var(--cd-border); border-radius: 12px; background: var(--cd-surface-2); }
+.qf-item__no { flex: 0 0 auto; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: #17284a; color: #fff; font-size: .75rem; font-weight: 700; display: grid; place-items: center; margin-top: .35rem; }
+.qf-item__tools { display: flex; flex-direction: column; gap: .2rem; }
+.qf-item__tools button { width: 1.8rem; height: 1.7rem; border-radius: 7px; border: 1px solid var(--cd-border); background: var(--cd-surface); font-size: .75rem; color: var(--cd-text-2); }
+.qf-item__tools button:disabled { opacity: .35; }
+.qf-item__tools button.is-del:hover { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+.qf-money { display: flex; align-items: center; gap: .35rem; }
+.qf-money > span { font-weight: 700; color: var(--cd-muted); }
+.qf-radio { display: flex; align-items: center; gap: .5rem; font-size: .88rem; color: var(--cd-text); cursor: pointer; }
+.qf-sum { display: flex; justify-content: space-between; align-items: baseline; margin-top: .9rem; padding-top: .75rem; border-top: 1px dashed var(--cd-border); font-size: .85rem; color: var(--cd-text-2); }
+.qf-sum b { font-variant-numeric: tabular-nums; color: var(--cd-text); }
+.qf-final { margin-top: 1rem; padding: .8rem .9rem; border-radius: 12px; background: #f6efdc; color: #17284a; display: grid; }
+.qf-final span { font-size: .78rem; font-weight: 600; }
+.qf-final b { font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.qf-final small { font-size: .72rem; color: #6b5a2e; }
+[data-theme="dark"] .qf-final { background: rgba(201, 161, 74, .15); color: #f5e7c4; }
+.qf-actions { display: grid; grid-template-columns: 1fr 2fr; gap: .5rem; }
+@media (max-width: 1023px) {
+    .qf-actions { position: fixed; left: 0; right: 0; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); z-index: 40; padding: .6rem .75rem; background: var(--cd-surface); border-top: 1px solid var(--cd-border); }
+}
+@media (max-width: 639px) { .qf-item { flex-wrap: wrap; } .qf-item__tools { flex-direction: row; margin-left: auto; } }
+.qd-sheet { max-width: 794px; margin: 0 auto; border: 1px solid var(--cd-border); border-radius: 6px; overflow: hidden; box-shadow: var(--cd-shadow-2); }
+@media (max-width: 767px) { .qd-sheet { overflow-x: auto; } .qd-sheet > .qd { min-width: 640px; } }

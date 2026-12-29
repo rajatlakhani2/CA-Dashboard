@@ -52,3 +52,11 @@ Route::middleware('role:partner,manager,associate')->group(function () {
         ->whereNumber('invoice')
         ->name('invoices.download-pdf');
 });
+
+// Quotations (Billing → Quotations)
+Route::middleware(['role:partner,manager', 'module:invoices'])->group(function () {
+    Route::post('quotations/settings', [\App\Http\Controllers\QuotationController::class, 'settings'])->name('quotations.settings');
+    Route::get('quotations/{quotation}/pdf', [\App\Http\Controllers\QuotationController::class, 'pdf'])->name('quotations.pdf');
+    Route::patch('quotations/{quotation}/status', [\App\Http\Controllers\QuotationController::class, 'status'])->name('quotations.status');
+    Route::resource('quotations', \App\Http\Controllers\QuotationController::class);
+});

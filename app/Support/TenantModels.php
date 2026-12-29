@@ -86,6 +86,7 @@ final class TenantModels
             \App\Models\WaBotMessage::class,
             \App\Models\MailAccount::class,
             \App\Models\MailMessage::class,
+            \App\Models\Quotation::class,
             \App\Models\MfClient::class,
             \App\Models\MfBill::class,
             \App\Models\MfTrailLine::class,
