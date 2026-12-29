@@ -153,6 +153,9 @@
             if ($user?->canViewPortfolioInvoices()) {
                 $items[] = $item($user?->isAssociate() ? 'My Client Invoices' : 'Invoices', route('invoices.index'), 'invoices', $on('invoices.*'), 'nav-invoices');
             }
+            if ($user?->hasRole('partner', 'manager') && $mod('invoices')) {
+                $items[] = $item('Quotations', route('quotations.index'), 'invoices', $on('quotations.*'), 'nav-quotations');
+            }
             if ($mod('payments') && $canManageFirm) {
                 $items[] = $item('Collections', route('collections.index'), 'collections', $on('collections.*'));
             }
