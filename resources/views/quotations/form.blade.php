@@ -133,13 +133,9 @@
                         <span>Quotation no.</span>
                         <input name="quotation_number" value="{{ old('quotation_number', $quotation->quotation_number) }}" maxlength="40" class="qf-input">
                     </label>
-                    <label class="qf-field">
+                    <label class="qf-field col-span-2">
                         <span>Date</span>
                         <input type="date" name="quote_date" value="{{ old('quote_date', optional($quotation->quote_date)->format('Y-m-d')) }}" required class="qf-input">
-                    </label>
-                    <label class="qf-field">
-                        <span>Valid for (days)</span>
-                        <input type="number" name="valid_days" value="{{ old('valid_days', $quotation->valid_days) }}" min="1" max="365" required class="qf-input">
                     </label>
                     <label class="qf-field col-span-2">
                         <span>Financial year</span>

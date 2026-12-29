@@ -114,7 +114,7 @@ class QuotationController extends Controller
             'quotation_membership_no' => 'nullable|string|max:30', 'quotation_terms' => 'nullable|string|max:3000',
             'quotation_valid_days' => 'nullable|integer|min:1|max:365',
         ]);
-        foreach (QuotationCatalog::SETTING_KEYS as $k) {
+        foreach (array_diff(QuotationCatalog::SETTING_KEYS, ['quotation_valid_days']) as $k) {
             Setting::set($k, (string) ($data[$k] ?? ''));
         }
         Setting::flushCache();
@@ -158,7 +158,7 @@ class QuotationController extends Controller
             'gstin_pan' => 'nullable|string|max:40',
             'attention' => 'nullable|string|max:120',
             'quote_date' => 'required|date',
-            'valid_days' => 'required|integer|min:1|max:365',
+            'valid_days' => 'nullable|integer|min:1|max:365',
             'fy' => 'nullable|string|max:10',
             'intro' => 'nullable|string|max:1000',
             'amount_mode' => ['required', Rule::in(array_keys(Quotation::AMOUNT_MODES))],
@@ -171,6 +171,7 @@ class QuotationController extends Controller
             'terms' => 'nullable|string|max:3000',
             'notes' => 'nullable|string|max:2000',
         ], ['items.required' => 'Tick at least one service.', 'items.min' => 'Tick at least one service.']);
+        $data['valid_days'] = $data['valid_days'] ?? ($existing?->valid_days ?: QuotationCatalog::firm()['valid_days']);
 
         $items = array_values(array_map(fn ($i) => [
             'service' => trim($i['service']),

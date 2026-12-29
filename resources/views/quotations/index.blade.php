@@ -70,7 +70,6 @@
                 'quotation_email' => ['Email', $firm['email']], 'quotation_phone' => ['Phone', $firm['phone']],
                 'quotation_frn' => ['Firm Registration No.', $firm['frn']], 'quotation_membership_no' => ['Membership No.', $firm['membership']],
                 'quotation_signatory' => ['Signatory', $firm['signatory']], 'quotation_designation' => ['Designation', $firm['designation']],
-                'quotation_valid_days' => ['Valid for (days)', $firm['valid_days']],
             ] as $k => [$label, $val])
                 <label class="qf-field"><span>{{ $label }}</span><input name="{{ $k }}" value="{{ $val }}" class="qf-input"></label>
             @endforeach

@@ -37,7 +37,7 @@ class QuotationTest extends TestCase
     {
         return array_merge([
             'client_name' => 'Shree Ganesh Traders', 'address' => "12 Market Road\nAhmedabad", 'gstin_pan' => '24ABCDE1234F1Z5',
-            'quote_date' => '2026-12-29', 'valid_days' => 30, 'fy' => '2026-27', 'amount_mode' => 'both',
+            'quote_date' => '2026-12-29', 'fy' => '2026-27', 'amount_mode' => 'both',
             'items' => [
                 ['service' => 'Monthly GST Returns', 'description' => 'GSTR-1 and GSTR-3B', 'billing' => 'Monthly', 'amount' => '2500'],
                 ['service' => 'Statutory Audit', 'description' => 'Companies Act audit', 'billing' => 'Annual', 'amount' => '20000'],
@@ -61,7 +61,7 @@ class QuotationTest extends TestCase
 
         $this->actingAs($this->partner)->get(route('quotations.show', $q))->assertOk()
             ->assertSee('QUOTATION')->assertSee('Shree Ganesh Traders')->assertSee('₹ 30,000/-', false)
-            ->assertSee('Rupees Thirty Thousand Only, plus GST as applicable')->assertSee('per month')->assertSee('all three services');
+            ->assertSee('Rupees Thirty Thousand Only, plus GST as applicable')->assertSee('per month')->assertSee('all three services')->assertDontSee('Valid for');
     }
 
     public function test_typed_total_overrides_sum_and_total_only_hides_service_fees(): void

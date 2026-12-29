@@ -53,7 +53,7 @@
 <div class="qd-body">
     <table><tr>
         <td style="vertical-align: bottom"><div class="qd-title">QUOTATION</div></td>
-        <td class="qd-meta">Quotation No.: {{ $q->quotation_number }}<br>Date: {{ $q->quote_date->format('j F Y') }}<br>Valid for: {{ $q->valid_days }} days</td>
+        <td class="qd-meta">Quotation No.: {{ $q->quotation_number }}<br>Date: {{ $q->quote_date->format('j F Y') }}</td>
     </tr></table>
 
     <div class="qd-to">
